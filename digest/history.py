@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS runs (
     collectors_failed  INTEGER,
     delivered          INTEGER DEFAULT 0,
     ranker             TEXT,
-    error              TEXT
+    error              TEXT,
+    delivered_at       TEXT
 );
 CREATE TABLE IF NOT EXISTS source_status (
     source               TEXT PRIMARY KEY,
@@ -148,12 +149,18 @@ class History:
     # ---- runs and source health -----------------------------------------
     def record_run(self, *, run_at: datetime, kind: str, digest_date: str, items_collected: int,
                    items_after_filter: int, collectors_failed: int, delivered: bool,
-                   ranker: str = "", error: str | None = None):
+                   ranker: str = "", error: str | None = None,
+                   delivered_at: datetime | None = None):
         self.db.execute(
-            "INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?,?,?,?,?,?)",
             (_ts(run_at), kind, digest_date, items_collected, items_after_filter,
-             collectors_failed, int(delivered), ranker, error))
+             collectors_failed, int(delivered), ranker, error,
+             _ts(delivered_at or (datetime.now(timezone.utc) if delivered else None))))
         self.db.commit()
+
+    def runs_since(self, date: str, kind: str = "daily") -> list[sqlite3.Row]:
+        return list(self.db.execute(
+            "SELECT * FROM runs WHERE kind=? AND digest_date >= ? ORDER BY run_at", (kind, date)))
 
     def first_success(self, source: str) -> datetime | None:
         row = self.db.execute("SELECT first_ok_at FROM source_status WHERE source=?", (source,)).fetchone()

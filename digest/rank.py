@@ -280,7 +280,7 @@ TRY_HINTS = ("github.com", "huggingface.co", "openrouter.ai", "npmjs.com", "pypi
 def heuristic_rank(candidates: list[Story], now: datetime, top_n: int, worth_max: int) -> RankResult:
     for s in candidates:
         s.score = round(heuristic_score(s, now), 1)
-        s.why_it_matters = s.primary.snippet[:160] or "No summary available."
+        s.why_it_matters = s.primary.snippet[:160]
         s.focus_area = s.primary.focus_area
     candidates = [s for s in candidates if not s.possible_repeat_of]
     candidates.sort(key=lambda s: s.score, reverse=True)
