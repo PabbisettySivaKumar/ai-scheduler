@@ -1,0 +1,87 @@
+# Source catalogue (C1). One entry per source; adding a source needs no code change.
+#
+# Fields:
+#   name        unique label, used in health tracking and the digest footer
+#   type        rss | arxiv | hf_models | hf_papers | github_search | github_releases |
+#               hackernews | mcp_registry | openrouter | google_news | yahoo_news |
+#               reddit | sitemap | scrape | npm_search
+#   url         feed URL, API base, search query, repo or category list (by type)
+#   focus_area  models | research | devtools | mcp | agents | india | fintech | general
+#   tier        1 primary, 2 press/community (confirms and boosts), 3 weekly only
+#   weight      multiplier on the source's pre-ranking score (default 1.0)
+# Optional per type: enabled, max_items, keywords, ai_filter, repos, min_stars,
+#   created_days, min_points, author, region, item_selector, include ...
+#
+# Every entry below was checked with `python -m digest check-sources`.
+
+sources:
+
+  # ---------------------------------------------------------------- Models
+  - {name: OpenAI News, type: rss, url: "https://openai.com/news/rss.xml", focus_area: models, tier: 1, weight: 1.3}
+  - {name: Google DeepMind Blog, type: rss, url: "https://deepmind.google/blog/rss.xml", focus_area: models, tier: 1, weight: 1.3}
+  - {name: Google Research Blog, type: rss, url: "https://research.google/blog/rss/", focus_area: research, tier: 1}
+  - {name: Microsoft Research Blog, type: rss, url: "https://www.microsoft.com/en-us/research/feed/", focus_area: research, tier: 1}
+  - {name: NVIDIA Blog, type: rss, url: "https://blogs.nvidia.com/feed/", focus_area: models, tier: 1, ai_filter: true}
+  - {name: Hugging Face Blog, type: rss, url: "https://huggingface.co/blog/feed.xml", focus_area: models, tier: 1}
+  - {name: Hugging Face Trending Models, type: hf_models, url: "https://huggingface.co/api/models", focus_area: models, tier: 1, limit: 40}
+  - {name: OpenRouter Models, type: openrouter, url: "https://openrouter.ai/api/v1/models", focus_area: models, tier: 1}
+
+  # ------------------------------------------------------- Research papers
+  - name: arXiv AI/CL/LG/MA/IR/q-fin
+    type: arxiv
+    url: "cs.AI cs.CL cs.LG cs.MA cs.IR q-fin"
+    focus_area: research
+    tier: 1
+    weight: 0.8
+    # Hundreds of papers a day: these words lift a paper into the shortlist
+    # sent to the LLM; HF Daily Papers coverage lifts it further.
+    boost_keywords: ["\\bagent", "multi-agent", "\\bMCP\\b", "model context protocol", "tool use", "financ", "fraud", "credit", "payment", "bank", "India", "Indic", "Hindi", "benchmark", "reasoning model", "open-weight"]
+  - {name: Hugging Face Daily Papers, type: hf_papers, url: "https://huggingface.co/api/daily_papers", focus_area: research, tier: 1, weight: 1.2}
+
+  # ------------------------------------------------------- Developer tools
+  - name: Core library releases
+    type: github_releases
+    url: "huggingface/transformers"
+    focus_area: devtools
+    tier: 1
+    repos: [huggingface/transformers, vllm-project/vllm, ggml-org/llama.cpp, ollama/ollama, langchain-ai/langchain, run-llama/llama_index]
+  - name: Coding agent releases
+    type: github_releases
+    url: "anthropics/claude-code"
+    focus_area: devtools
+    tier: 1
+    repos: [anthropics/claude-code, openai/codex, google-gemini/gemini-cli]
+  - {name: GitHub rising LLM repos, type: github_search, url: "topic:llm", focus_area: devtools, tier: 1, min_stars: 150}
+  - {name: Hacker News AI, type: hackernews, url: "https://hn.algolia.com/api/v1", focus_area: devtools, tier: 2, min_points: 60}
+
+  # ------------------------------------------------------------------- MCP
+  - name: MCP core releases
+    type: github_releases
+    url: "modelcontextprotocol/modelcontextprotocol"
+    focus_area: mcp
+    tier: 1
+    skip_prereleases: false
+    repos: [modelcontextprotocol/modelcontextprotocol, modelcontextprotocol/python-sdk, modelcontextprotocol/typescript-sdk, modelcontextprotocol/registry, modelcontextprotocol/inspector]
+  - {name: MCP Registry, type: mcp_registry, url: "https://registry.modelcontextprotocol.io", focus_area: mcp, tier: 1, weight: 0.7}
+  - {name: GitHub rising MCP servers, type: github_search, url: "topic:mcp-server", focus_area: mcp, tier: 1, min_stars: 50}
+
+  # ---------------------------------------------------------------- Agents
+  - name: Agent framework releases
+    type: github_releases
+    url: "langchain-ai/langgraph"
+    focus_area: agents
+    tier: 1
+    repos: [langchain-ai/langgraph, crewAIInc/crewAI, microsoft/autogen, openai/openai-agents-python, anthropics/claude-agent-sdk-python, google/adk-python, a2aproject/A2A]
+  - {name: GitHub rising agent repos, type: github_search, url: "topic:ai-agents", focus_area: agents, tier: 1, min_stars: 150}
+
+  # ----------------------------------------------------------------- India
+  - {name: Google News - AI India, type: google_news, url: "artificial intelligence India", focus_area: india, tier: 1}
+  - {name: Google News - IndiaAI Mission, type: google_news, url: "\"IndiaAI\" OR MeitY AI OR Bhashini", focus_area: india, tier: 1}
+  - {name: Google News - Indian AI companies, type: google_news, url: "Sarvam AI OR Krutrim OR \"Indian LLM\"", focus_area: india, tier: 1}
+  # PIB's own RSS returns 403 to any bot user agent, so it is read via Google News.
+  - {name: Google News - PIB on AI, type: google_news, url: "site:pib.gov.in \"artificial intelligence\"", focus_area: india, tier: 1, ai_filter: true}
+
+  # --------------------------------------------------------- AI in fintech
+  - {name: RBI Press Releases, type: rss, url: "https://www.rbi.org.in/pressreleases_rss.xml", focus_area: fintech, tier: 1, keywords: ["\\bAI\\b", "artificial intelligence", "machine learning", "FREE-AI", "algorithm", "digital lending", "fraud", "MuleHunter"]}
+  - {name: Google News - AI fintech India, type: google_news, url: "AI fintech OR \"AI in banking\" India", focus_area: fintech, tier: 1}
+  - {name: Google News - RBI SEBI NPCI AI, type: google_news, url: "(RBI OR SEBI OR NPCI) AND (AI OR \"artificial intelligence\")", focus_area: fintech, tier: 1}

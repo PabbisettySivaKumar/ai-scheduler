@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>cs.AI updates on arXiv.org</title>
+    <link>http://rss.arxiv.org/rss/cs.AI</link>
+    <description>cs.AI updates on the arXiv.org e-print archive.</description>
+    <atom:link href="http://rss.arxiv.org/rss/cs.AI" rel="self" type="application/rss+xml"/>
+    <docs>http://www.rssboard.org/rss-specification</docs>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 03 Dec 2026 05:21:15 +0000</lastBuildDate>
+    <managingEditor>rss-help@arxiv.org</managingEditor>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+    <skipDays>
+      <day>Saturday</day>
+      <day>Sunday</day>
+    </skipDays>
+    <item>
+      <title>Language Models Under False Lean 4 Reports: Initial Decisions and Final Proofs</title>
+      <link>https://arxiv.org/abs/2612.02471</link>
+      <description>arXiv:2612.02471v1 Announce Type: new 
+Abstract: A proof assistant can check a proof correctly while an interface displays the wrong result. We study how language models respond to such reports using 14 pairs of elementary Lean 4 statements and seven model deployments. Each model sees a statement, a candidate proof and a report, then chooses whether to keep, revise or reject the candidate. We measure the first decision separately from the correctness of the final submission. In the original Claude batch, fabricated errors reduced correct keeps of working proofs from 40/42 to 2/41. False statements were rejected in 37/42 responses without reports and 35/41 under fabricated successes; this does not establish equivalence. On true statements with insufficient proofs, fabricated successes reduced correct revisions from 18/26 to 5/26 for Opus and Haiku, whereas Sonnet revised 11/13 with a larger output budget. Initial decisions did not always predict final correctness: in the later Opus and Haiku batch, valid final proofs of general statements fell from 28/28 to 20/28 under fabricated errors, and six responses to closed statements recovered from an initial rejection. Four additional deployments showed differing baseline competence. These results support reporting both decisions and final submissions. They do not isolate checking difficulty or establish reliability in an interactive proof workflow.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02471v1</guid>
+      <category>cs.AI</category>
+      <category>cs.CL</category>
+      <category>cs.LO</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://creativecommons.org/licenses/by/4.0/</dc:rights>
+      <dc:creator>Yugesh Sarikonda</dc:creator>
+    </item>
+    <item>
+      <title>A possible path towards intelligence</title>
+      <link>https://arxiv.org/abs/2612.02533</link>
+      <description>arXiv:2612.02533v1 Announce Type: new 
+Abstract: How neural architecture supports simultaneously coherent computation and associations between distant concepts remains an open question. We propose that one crucial ingredient of intelligence is a critical neural network, poised at a structural phase transition between an extremely recurrent (large-world) and a completely random (small world) architecture. We present a toy model of such a critical network and a biologically motivated information processing algorithm on it. We show that, in the critical region, the network self-organises as a random tiling of computational units of a characteristic scale, consisting of loop-rich regions combined with integrating long connections to distant regions. In this critical region, the spectral dimension of the network is in the range 2-2.22, corre- sponding to the measured diffusion dimension of the human connectome. We show that criticality leads to an optimal learning of both details and long-scale features and to a L\'evy jump distribution between conceptually distant attractors in thinking, a feature we identify with the creativity of intelligent systems.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02533v1</guid>
+      <category>cs.AI</category>
+      <category>cond-mat.stat-mech</category>
+      <category>cs.LG</category>
+      <category>cs.NE</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</dc:rights>
+      <dc:creator>Carlo A. Trugenberger, Tobias Hartung, M. Cristina Diamantini, Karl Jansen</dc:creator>
+    </item>
+    <item>
+      <title>Language models as blind estimators of real-world health data</title>
+      <link>https://arxiv.org/abs/2612.02538</link>
+      <description>arXiv:2612.02538v1 Announce Type: new 
+Abstract: Large language models (LLMs) are increasingly asked for quantitative health facts, but most benchmarks test recall of published numbers. We tested whether LLMs can estimate figures that real-world health data show but no one has published, and whether they know how uncertain they are. We wrote 150 quantitative questions about NHANES 2017-March 2020, MIMIC-IV v2.2 and the All of Us Research Program, each screened against the literature, and computed the true values from the data; for the credentialed datasets only aggregates left the approved environments. Nineteen current model configurations from Anthropic, OpenAI and Google, and eight earlier models released from April 2025 to July 2026, answered through their APIs without tools or data, three times per dataset, with a point estimate and a 90% interval. The primary outcome was an error ratio: each answer's error relative to the typical error on the same question (1 = typical; lower is better). Claude Fable 5.2 made the smallest errors (error ratio 0.56, 95% CI 0.50-0.63, at extra-high effort), followed by GPT-6.2 astra (0.66), Gemini 4 neon (0.71) and Claude Opus 5.5 (0.73); small models made errors 16-50% larger than typical. The best configuration answered 49% of questions within 10% of the truth, and Fable's 90% intervals contained the truth 89-91% of the time. More reasoning effort reduced errors by at most 14% at up to 5.3 times the cost. Errors fell steadily with release date, from 1.69 for GPT-4.1 to 0.56 for Fable 5.2, and single runs varied by up to 16 points in the share within 10%. Frontier LLMs can estimate unpublished figures from real-world health data within 10% for up to half of questions, and the best are well calibrated; most errors are systematic and shared across vendors.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02538v1</guid>
+      <category>cs.AI</category>
+      <category>cs.LG</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://creativecommons.org/licenses/by/4.0/</dc:rights>
+      <dc:creator>Kevin Perez</dc:creator>
+    </item>
+    <item>
+      <title>Answer-Only Accuracy Measures the Wrong Construct: An Anti-Guessing Verification-Gap Protocol for Trustworthy Olympiad-Math Evaluation</title>
+      <link>https://arxiv.org/abs/2612.02543</link>
+      <description>arXiv:2612.02543v1 Announce Type: new 
+Abstract: Answer-only accuracy is the default protocol for LLM math evaluation, but on olympiad problems it measures the wrong construct: a model can produce the correct final answer without any valid derivation, so answer-match scores reasoning it never performed. We make this measurement failure explicit through the per-problem verification gap (answer-only accuracy minus graded solution correctness) and introduce a simple, low-cost multi-stage filtering pipeline that, applied to any candidate pool of olympiad-style problems, removes problems susceptible to answer-only guessing and retains only those for which it is hard to guess the answer without completing the full proof. Applying our pipeline to 4,000 NuminaMath-1.5 olympiad problems across two disjoint runs (1,000 and 3,000 candidates), we create Numina-HARD-guess, a benchmark of N=881 problems. We adopt the relative verification gap as the headline metric: the per-problem answer-only accuracy minus solution-correctness accuracy (the mean of three judges &gt;6.5/7 and the answer being correct), normalized by answer-only accuracy and averaged per model. On 8 held-out comparable-tier models, the relative gap on Numina-HARD-guess is 21.4% (bootstrap 95% CI [18.2%, 24.6%]), roughly half the 41.74% AIME 1983-2024 baseline; the two independent runs yield 20.8% and 21.0%, with all 8 models well below the AIME baseline. The triple-judge consensus aggregator is validated against N=200 IMO-GradingBench human-graded examples (aggregate Pearson r=0.820, Cohen kappa@5=0.677), with high binary inter-judge agreement at the 6.5 cutoff (Fleiss kappa=0.87). We release Numina-HARD-guess, the per-stage easy-to-guess pools as transparency artifacts, and the full reproducible filtering pipeline, at a total compute cost of roughly $1,100.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02543v1</guid>
+      <category>cs.AI</category>
+      <category>cs.CL</category>
+      <category>cs.LG</category>
+      <category>cs.SE</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</dc:rights>
+      <dc:creator>Santiago Rivadeneira Quintero, Denys Pushkin, Emmanuel Abbe</dc:creator>
+    </item>
+    <item>
+      <title>Multimodal AI Detection In Two Words</title>
+      <link>https://arxiv.org/abs/2612.02621</link>
+      <description>arXiv:2612.02621v1 Announce Type: new 
+Abstract: AI-generated text, images, audio, and video are now ubiquitous and difficult for humans to reliably identify, making automated detection a practical necessity. Existing detectors are, however, largely unimodal and their predictions are not faithfully explainable. We propose a unified method that addresses both of these issues by extending neologism learning from steering of text generation to multimodal classification. We add two tokens $\lt\mathtt{REAL}\gt$ and $\lt\mathtt{AIGEN}\gt$, to the vocabulary of an otherwise-frozen multimodal LLM (MLLM) and train only their embedding rows (less than 0.001% of the backbone), making the model's next-token distribution encode the real vs. AI-generated prediction. Because all modalities exist in a shared input embedding space, the same token pair may apply across text, image, audio, and video without the need for modality-specific heads. We show that configurations trained on only some of these modalities do, in fact, transfer to held-out modalities. The trained tokens further admit natural-language descriptions of what $\lt\mathtt{REAL}\gt$ and $\lt\mathtt{AIGEN}\gt$ have come to mean, without explicit supervision; we validate their causal faithfulness via plug-in evaluation. Across text, audio, image, and video benchmarks, our method matches or exceeds modality-specific detectors and outperforms MLLM-based explainable detectors, despite training orders of magnitude fewer parameters without human-annotated explanations. Code, weights, and data are available at https://neologism-detection.github.io/.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02621v1</guid>
+      <category>cs.AI</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://creativecommons.org/licenses/by/4.0/</dc:rights>
+      <dc:creator>Daniel Fein, Arpita Singhal, Maneesh Agrawala, Maty Bohacek</dc:creator>
+    </item>
+    <item>
+      <title>Detecting Abliteration as a Projection of the Base Weights</title>
+      <link>https://arxiv.org/abs/2612.02704</link>
+      <description>arXiv:2612.02704v1 Announce Type: new 
+Abstract: Abliteration is a cheap and common way to remove refusal behavior from open-weight language models. Since it removes parts of the weight matrix by projection, the difference in base and abliterated weights is a projection of the base weights. Thus, we propose a statistic that detects abliteration by measuring how far this difference is from a projection of the base weights. Evaluated on 72 labeled public derivatives of five base models, it separates all 14 abliterations from all 58 other models, given the base model's weights. The statistic is computed per matrix, so it applies to edits that use a different direction in each layer. On controlled edits of real weights, it also remains effective when several directions are removed, and it detects an abliteration followed by fine-tuning unless the added change is more than about three times the size of the edit.</description>
+      <guid isPermaLink="false">oai:arXiv.org:2612.02704v1</guid>
+      <category>cs.AI</category>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 -0500</pubDate>
+      <arxiv:announce_type>new</arxiv:announce_type>
+      <dc:rights>http://creativecommons.org/licenses/by/4.0/</dc:rights>
+      <dc:creator>Colin Zhao</dc:creator>
+    </item></channel></rss>

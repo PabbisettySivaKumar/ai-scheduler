@@ -1,0 +1,38 @@
+# AI Daily Digest settings. Secrets (GEMINI_API_KEY, TELEGRAM_BOT_TOKEN,
+# TELEGRAM_CHAT_ID) come from environment variables, never from this file.
+
+timezone: Asia/Kolkata
+
+ranking:
+  # Open question in the PRD: the project owner chooses the model.
+  # Override without a code change with the GEMINI_MODEL environment variable.
+  gemini_model: gemini-2.5-flash
+  top_n: 25                 # R2: at most this many stories, never padded
+  worth_trying_max: 5       # R4
+  min_score: 40             # stories scoring below this (0-100) are left out
+  max_candidates: 300       # pre-filter cap before the LLM call
+  max_candidates_per_source: 25
+  snippet_chars: 300
+
+collection:
+  window_hours: 24          # F1
+  timeout_seconds: 20       # per collector request
+  retries: 1                # one retry per collector
+  max_workers: 16
+  user_agent: "AIDailyDigestBot/1.0 (+https://github.com/; personal news digest)"
+
+history:
+  path: data/history.sqlite
+  retention_days: 180       # H2 requires at least 90
+
+publish:
+  site_dir: docs
+  # Overridden by PAGES_BASE_URL in GitHub Actions.
+  base_url: ""
+
+delivery:
+  stories_per_message: 5    # D3
+  channel: telegram         # telegram | console
+
+health:
+  failure_streak_alert: 3   # three failures in a row raise a footer note

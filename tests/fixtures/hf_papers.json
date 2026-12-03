@@ -1,0 +1,234 @@
+[
+ {
+  "paper": {
+   "id": "2611.41874",
+   "publishedAt": "2026-11-30T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-03T00:00:00.000Z",
+   "title": "Millie 2: Streaming a 177-Billion-Parameter Language Model on Phones at Million-Token Context",
+   "submittedOnDailyBy": {
+    "_id": "654dd791c9916525ebf28caa",
+    "avatarUrl": "/avatars/96e720673c5f65b5268fe27b2684ad6a.svg",
+    "isPro": false,
+    "fullname": "Ben Krause",
+    "user": "benkrause",
+    "type": "user",
+    "name": "benkrause"
+   },
+   "summary": "Millie 2 runs a 177-billion-parameter language model with a million-token context on a phone with 12 GB of RAM. At that length, its compressed weights and attention data occupy 69.5 GB. On an iPhone 18 Pro, it generates 14.1 tokens/s at short context and 9.9 tokens/s when answering a question about a million-token document. Millie 2 streams model weights by predicting which experts a layer will use and favoring experts whose weights are already in RAM. We propose Residency-Biased Attention (RBA) for streaming attention data. Millie 2 uses an earlier layer's state to score a compact index of the full history, giving a bonus to blocks whose keys and values are already in RAM. The model fetches missing blocks while earlier layers compute. The destination layer then computes attention with the per-token keys and values of its selected blocks. To recover model quality, we keep the compressed weights fixed and train their shared scales under the same expert-selection constraints used on the phone. The resulting model scores close to its parent across reasoning, coding, instruction-following, and agentic benchmarks. We also evaluate browser and Android agents with model inference on the phones. These methods make it practical to run a large language model at long context on a phone even when its compressed weights and attention history together far exceed the phone's RAM.",
+   "upvotes": 0,
+   "discussionId": "6b0f58ddc4114dfa98f9a6e9",
+   "projectPage": "https://www.llmsforall.com/blog/millie-2/",
+   "githubRepo": "https://github.com/llmsforall/millie-runtime",
+   "githubRepoAddedBy": "user",
+   "githubStars": 50,
+   "organization": {
+    "_id": "6a891a01626dcfae85bf1cc6",
+    "name": "llmsforall",
+    "fullname": "LLMs For All",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/654dd791c9916525ebf28caa/Eeoj8q4Obbc_zyzh91RHo.png"
+   }
+  },
+  "publishedAt": "2026-11-29T19:00:00.000Z",
+  "title": "Millie 2: Streaming a 177-Billion-Parameter Language Model on Phones at Million-Token Context",
+  "summary": "Millie 2 runs a 177-billion-parameter language model with a million-token context on a phone with 12 GB of RAM. At that length, its compressed weights and attention data occupy 69.5 GB. On an iPhone 18 Pro, it generates 14.1 tokens/s at short context and 9.9 tokens/s when answering a question about a million-token document. Millie 2 streams model weights by predicting which experts a layer will use and favoring experts whose weights are already in RAM. We propose Residency-Biased Attention (RBA) for streaming attention data. Millie 2 uses an earlier layer's state to score a compact index of the full history, giving a bonus to blocks whose keys and values are already in RAM. The model fetches missing blocks while earlier layers compute. The destination layer then computes attention with the per-token keys and values of its selected blocks. To recover model quality, we keep the compressed weights fixed and train their shared scales under the same expert-selection constraints used on the phone. The resulting model scores close to its parent across reasoning, coding, instruction-following, and agentic benchmarks. We also evaluate browser and Android agents with model inference on the phones. These methods make it practical to run a large language model at long context on a phone even when its compressed weights and attention history together far exceed the phone's RAM.",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/654dd791c9916525ebf28caa/sx_b8baEaPZRFtWDy2ovw.mp4"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.41874.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "654dd791c9916525ebf28caa",
+   "avatarUrl": "/avatars/96e720673c5f65b5268fe27b2684ad6a.svg",
+   "fullname": "Ben Krause",
+   "name": "benkrause",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "6a891a01626dcfae85bf1cc6",
+   "name": "llmsforall",
+   "fullname": "LLMs For All",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/654dd791c9916525ebf28caa/Eeoj8q4Obbc_zyzh91RHo.png"
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.04274",
+   "publishedAt": "2026-12-02T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-03T00:00:00.000Z",
+   "title": "What Survives Preregistered Testing in Multi-Agent Handoffs?",
+   "submittedOnDailyBy": {
+    "_id": "6af159f94952e741fd4f3219",
+    "avatarUrl": "/avatars/946ed9815c4814df4b04acac941716e7.svg",
+    "isPro": false,
+    "fullname": "Xiaobo Chen",
+    "user": "chen-ai-researcher",
+    "type": "user",
+    "name": "chen-ai-researcher"
+   },
+   "summary": "A user tells an AI assistant that a one-week delivery delay is fine, or a packaging change is fine, but not both. An orchestrator splits the request across parallel subagents. Each part passes its own check, yet the merged plan can break the rule: accepted, but wrong. We tested which handoff designs keep such requirements in seven preregistered layers with over 8,000 workflows and nine models, scored exactly with no LLM judge. We varied whether subagents see the full request or a brief, whether they return summaries or structured records, and whether the merger rereads the request. No interface effect held up across task sets. Rereading at merge helped Qwen3-8B on the original tasks (+5.6 points, Holm p = 0.028) but not on fresh tasks (+2.4, p = 0.44). Visibility and handoff-form effects varied across three task sets (I^2 = 86% and 87%). Two early effects came from the instrument: empty summaries and an orchestrator that answered instead of delegating. A replication on five new models, including two GPT-6.1 tiers, added equivalence tests. Every interface contrast (visibility, rereading, handoff form) stayed within +/-10 points for the GPT-6.1 tiers, gpt-oss-20b and Gemma-4-12B. Only GLM-4.7-Flash differed, and only where its outputs hit the length limit. A single agent reading the whole request was the cheapest design for every model, never dominated on quality and cost. With GPT-6.1 it cost under a fifth of any parallel design. Builders should start from a single context and test handoff designs on many task sets.",
+   "upvotes": 0,
+   "discussionId": "6b11ac047e1cedfd32db6bba",
+   "organization": {
+    "_id": "6216d16db64eee25bf8f22dd",
+    "name": "umass",
+    "fullname": "University of Massachusetts Amherst",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1645662504549-6216cfcd6a99db28e0b3155a.png"
+   }
+  },
+  "publishedAt": "2026-12-01T19:00:00.000Z",
+  "title": "What Survives Preregistered Testing in Multi-Agent Handoffs?",
+  "summary": "A user tells an AI assistant that a one-week delivery delay is fine, or a packaging change is fine, but not both. An orchestrator splits the request across parallel subagents. Each part passes its own check, yet the merged plan can break the rule: accepted, but wrong. We tested which handoff designs keep such requirements in seven preregistered layers with over 8,000 workflows and nine models, scored exactly with no LLM judge. We varied whether subagents see the full request or a brief, whether they return summaries or structured records, and whether the merger rereads the request. No interface effect held up across task sets. Rereading at merge helped Qwen3-8B on the original tasks (+5.6 points, Holm p = 0.028) but not on fresh tasks (+2.4, p = 0.44). Visibility and handoff-form effects varied across three task sets (I^2 = 86% and 87%). Two early effects came from the instrument: empty summaries and an orchestrator that answered instead of delegating. A replication on five new models, including two GPT-6.1 tiers, added equivalence tests. Every interface contrast (visibility, rereading, handoff form) stayed within +/-10 points for the GPT-6.1 tiers, gpt-oss-20b and Gemma-4-12B. Only GLM-4.7-Flash differed, and only where its outputs hit the length limit. A single agent reading the whole request was the cheapest design for every model, never dominated on quality and cost. With GPT-6.1 it cost under a fifth of any parallel design. Builders should start from a single context and test handoff designs on many task sets.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.04274.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "6af159f94952e741fd4f3219",
+   "avatarUrl": "/avatars/946ed9815c4814df4b04acac941716e7.svg",
+   "fullname": "Xiaobo Chen",
+   "name": "chen-ai-researcher",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 0,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "6216d16db64eee25bf8f22dd",
+   "name": "umass",
+   "fullname": "University of Massachusetts Amherst",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1645662504549-6216cfcd6a99db28e0b3155a.png"
+  },
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2611.33257",
+   "publishedAt": "2026-11-30T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-03T00:00:00.000Z",
+   "title": "SWGDN: Improving Gated Delta Networks with Sliding-Window Attention",
+   "submittedOnDailyBy": {
+    "_id": "6a3433f5438edc3064aea9f3",
+    "avatarUrl": "/avatars/ae91755bfee7313d98cc39f593647471.svg",
+    "isPro": false,
+    "fullname": "songyuchen",
+    "user": "syc11",
+    "type": "user",
+    "name": "syc11"
+   },
+   "summary": "Linear attention compresses historical context into a fixed-size recurrent state, reducing the computational and memory costs of long-sequence modeling. From the perspective of test-time regression (TTR), the state matrix can be viewed as an online-learned regression model, where keys and values serve as inputs and targets respectively, and queries are used to read from the model. From this perspective, the effectiveness of state learning depends not only on the update rule but also on how the key-value learning pairs used for state updates are constructed. While existing work has largely focused on how the state is updated and organized, we investigate how the learning pairs used for state updates are constructed. To this end, we propose Sliding-Window Gated DeltaNet (SWGDN), which replaces short convolutions in Delta-Rule linear attention with sliding-window attention to perform content-dependent local aggregation of projected queries, keys, and values. Our experiments show that SWGDN makes the key-value pairs used in consecutive updates more similar than the baseline. The local mixing strategy can be incorporated into any Delta-Rule-based linear attention architecture without changing its state update equations or chunkwise parallel algorithms. We apply this strategy to two Delta-Rule variants, GDN2 and KDA, at the 340M-parameter scale. Experimental results demonstrate that SWGDN outperforms the original Delta-Rule baselines across multiple benchmarks.",
+   "upvotes": 1,
+   "discussionId": "6b115f841ca5cb9441cced42",
+   "ai_summary": "Sliding-window attention in Delta-Rule linear attention improves the construction of key-value learning pairs and yields better performance than baseline models across several benchmarks.",
+   "ai_keywords": [
+    "linear attention",
+    "fixed-size recurrent state",
+    "long-sequence modeling",
+    "test-time regression (TTR)",
+    "state matrix",
+    "online-learned regression model",
+    "keys",
+    "values",
+    "queries",
+    "state learning",
+    "update rule",
+    "key-value learning pairs",
+    "Sliding-Window Gated DeltaNet (SWGDN)",
+    "short convolutions",
+    "Delta-Rule linear attention",
+    "sliding-window attention",
+    "content-dependent local aggregation",
+    "projected queries",
+    "projected keys",
+    "projected values",
+    "local mixing strategy",
+    "Delta-Rule-based linear attention architecture",
+    "state update equations",
+    "chunkwise parallel algorithms",
+    "GDN2",
+    "KDA"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash"
+  },
+  "publishedAt": "2026-11-29T19:00:00.000Z",
+  "title": "SWGDN: Improving Gated Delta Networks with Sliding-Window Attention",
+  "summary": "Linear attention compresses historical context into a fixed-size recurrent state, reducing the computational and memory costs of long-sequence modeling. From the perspective of test-time regression (TTR), the state matrix can be viewed as an online-learned regression model, where keys and values serve as inputs and targets respectively, and queries are used to read from the model. From this perspective, the effectiveness of state learning depends not only on the update rule but also on how the key-value learning pairs used for state updates are constructed. While existing work has largely focused on how the state is updated and organized, we investigate how the learning pairs used for state updates are constructed. To this end, we propose Sliding-Window Gated DeltaNet (SWGDN), which replaces short convolutions in Delta-Rule linear attention with sliding-window attention to perform content-dependent local aggregation of projected queries, keys, and values. Our experiments show that SWGDN makes the key-value pairs used in consecutive updates more similar than the baseline. The local mixing strategy can be incorporated into any Delta-Rule-based linear attention architecture without changing its state update equations or chunkwise parallel algorithms. We apply this strategy to two Delta-Rule variants, GDN2 and KDA, at the 340M-parameter scale. Experimental results demonstrate that SWGDN outperforms the original Delta-Rule baselines across multiple benchmarks.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.33257.png",
+  "numComments": 2,
+  "submittedBy": {
+   "_id": "6a3433f5438edc3064aea9f3",
+   "avatarUrl": "/avatars/ae91755bfee7313d98cc39f593647471.svg",
+   "fullname": "songyuchen",
+   "name": "syc11",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.02208",
+   "publishedAt": "2026-12-01T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-03T00:00:00.000Z",
+   "title": "GovernRAG: Governance of Retrieval and Response Generation",
+   "submittedOnDailyBy": {
+    "_id": "68c3b8d2c545f55730cd7b00",
+    "avatarUrl": "/avatars/532919d4220a2ceef14f31eef570ff7e.svg",
+    "isPro": false,
+    "fullname": "Madhav Sunil",
+    "user": "Maddy824",
+    "type": "user",
+    "name": "Maddy824"
+   },
+   "summary": "Industrial maintenance assistants use Retrieval-Augmented Generation (RAG) to answer questions from equipment manuals, standard operating procedures, inspection reports, and troubleshooting records. Access-aware retrieval, document versioning, evidence tracking, grounding checks, and abstention address individual failure modes, but do not jointly preserve the scope of a human deployment approval as sources and their derived indexes change. GovernRAG introduces a governance layer with two contracts. The Knowledge-Scope Contract records an immutable deployment snapshot of approved document and chunk identifiers, source-file hashes, logical index manifests, and retrieval settings. Dense and sparse retrieval are restricted to this snapshot before evidence reaches the reranker or language model. A source or index mismatch marks the contract stale and blocks inference until human reapproval. The Grounding Contract assesses evidence sufficiency, checks claims against retrieved context, allows one repair attempt, and otherwise abstains. We evaluated GovernRAG in a pilot comprising a ten-query poisoned-knowledge experiment and forty live requests across four retrieval configurations. Each unrestricted configuration (dense and hybrid) returned 9 out-of-scope chunks among 50 retrieved results and crossed the approved boundary in 6 of 10 live queries. No out-of-scope chunks were observed for human-scoped retrieval or GovernRAG. GovernRAG detected all five simulated fingerprint mutations. The heuristic verifier abstained on 4 of 8 answerable queries, reducing task success to 50.0%. The pilot supports the feasibility of approval-bound retrieval governance and identifies verifier quality as the main practical limitation.",
+   "upvotes": 0,
+   "discussionId": "6b105b6e3aac5f2dc1e949ca",
+   "ai_summary": "A governance layer for retrieval-augmented industrial maintenance assistants enforces approved knowledge snapshots and grounding checks, blocking stale or out-of-scope evidence but suffering from verifier-induced abstentions.",
+   "ai_keywords": [
+    "Retrieval-Augmented Generation (RAG)",
+    "dense retrieval",
+    "sparse retrieval",
+    "reranker",
+    "language model",
+    "grounding checks",
+    "abstention",
+    "evidence sufficiency",
+    "poisoned-knowledge",
+    "retrieval configurations",
+    "hybrid retrieval",
+    "heuristic verifier"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash"
+  },
+  "publishedAt": "2026-11-30T19:00:00.000Z",
+  "title": "GovernRAG: Governance of Retrieval and Response Generation",
+  "summary": "Industrial maintenance assistants use Retrieval-Augmented Generation (RAG) to answer questions from equipment manuals, standard operating procedures, inspection reports, and troubleshooting records. Access-aware retrieval, document versioning, evidence tracking, grounding checks, and abstention address individual failure modes, but do not jointly preserve the scope of a human deployment approval as sources and their derived indexes change. GovernRAG introduces a governance layer with two contracts. The Knowledge-Scope Contract records an immutable deployment snapshot of approved document and chunk identifiers, source-file hashes, logical index manifests, and retrieval settings. Dense and sparse retrieval are restricted to this snapshot before evidence reaches the reranker or language model. A source or index mismatch marks the contract stale and blocks inference until human reapproval. The Grounding Contract assesses evidence sufficiency, checks claims against retrieved context, allows one repair attempt, and otherwise abstains. We evaluated GovernRAG in a pilot comprising a ten-query poisoned-knowledge experiment and forty live requests across four retrieval configurations. Each unrestricted configuration (dense and hybrid) returned 9 out-of-scope chunks among 50 retrieved results and crossed the approved boundary in 6 of 10 live queries. No out-of-scope chunks were observed for human-scoped retrieval or GovernRAG. GovernRAG detected all five simulated fingerprint mutations. The heuristic verifier abstained on 4 of 8 answerable queries, reducing task success to 50.0%. The pilot supports the feasibility of approval-bound retrieval governance and identifies verifier quality as the main practical limitation.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.02208.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "68c3b8d2c545f55730cd7b00",
+   "avatarUrl": "/avatars/532919d4220a2ceef14f31eef570ff7e.svg",
+   "fullname": "Madhav Sunil",
+   "name": "Maddy824",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ }
+]
