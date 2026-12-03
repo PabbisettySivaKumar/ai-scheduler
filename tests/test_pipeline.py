@@ -205,3 +205,63 @@ def test_fallback_reason_is_reported(settings, monkeypatch):
     with httpx.Client(transport=httpx.MockTransport(lambda r: reply)) as c:
         out = rank(_stories(3), settings, NOW, client=c)
     assert out.ranker.startswith("heuristic") and "API key not valid" in out.ranker
+
+
+def _ok_reply(ids):
+    return {"stories": [{"id": k, "score": 80, "focus_area": "models", "why_it_matters": "w",
+                         "is_update": False} for k in ids], "worth_trying": []}
+
+
+def test_overload_retried_until_it_clears(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    waits = []
+    monkeypatch.setattr("digest.rank.time.sleep", waits.append)
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) <= 3:
+            return httpx.Response(503, json={"error": {"message": "high demand"}})
+        return gemini_response(_ok_reply([0, 1]))
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        out = rank(_stories(2), settings, NOW, client=c)
+    assert out.ranker.startswith("gemini") and waits == [15, 30, 60]
+
+
+def test_busy_model_falls_back_to_backup(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr("digest.rank.time.sleep", lambda s: None)
+    settings.raw["ranking"]["fallback_models"] = ["backup-model"]
+
+    def handler(request):
+        if "backup-model" in str(request.url):
+            return gemini_response(_ok_reply([0]))
+        return httpx.Response(503, json={"error": {"message": "high demand"}})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        out = rank(_stories(2), settings, NOW, client=c)
+    assert out.ranker == "gemini:backup-model"
+
+
+def test_backup_not_tried_for_non_overload_errors(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    settings.raw["ranking"]["fallback_models"] = ["backup-model"]
+    urls = []
+
+    def handler(request):
+        urls.append(str(request.url))
+        return httpx.Response(402, json={"error": {"message": "credits depleted"}})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        out = rank(_stories(2), settings, NOW, client=c)
+    assert len(urls) == 1 and "credits depleted" in out.ranker
+
+
+def test_heuristic_caps_each_source(settings, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    stories = _stories(12)
+    for s in stories[:10]:
+        s.primary.collector = "Paper list"
+    out = rank(stories, settings, NOW)
+    assert sum(s.primary.collector == "Paper list" for s in out.stories) == 3

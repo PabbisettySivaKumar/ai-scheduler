@@ -152,8 +152,16 @@ def _story_payload(s: Story, snippet_chars: int) -> dict:
     return d
 
 
+class GeminiBusy(RuntimeError):
+    """The model stayed overloaded or rate-limited through every retry."""
+
+
+RETRY_STATUS = (429, 500, 502, 503, 504)
+
+
 def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, worth_max: int,
-                client: httpx.Client | None = None, retries: int = 2, editor_notes: str = "") -> dict:
+                client: httpx.Client | None = None, retries: int = 4, editor_notes: str = "",
+                backoff: float = 15.0) -> dict:
     focus = "\n".join(f"- {k}: {v}" for k, v in FOCUS_DESCRIPTIONS.items())
     system = SYSTEM_PROMPT.format(max_return=top_n + 15, worth_max=worth_max, focus=focus)
     if editor_notes.strip():
@@ -178,15 +186,21 @@ def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, wo
             try:
                 resp = client.post(GEMINI_URL.format(model=model), json=body,
                                    headers={"x-goog-api-key": api_key})
-                if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:
-                    time.sleep(10 * (attempt + 1))
-                    continue
                 if resp.status_code >= 400:
-                    # Gemini explains the problem (bad key, unknown model) in the body.
+                    # Gemini explains the problem (bad key, unknown model, overload) in the body.
                     try:
                         msg = resp.json().get("error", {}).get("message", "")
                     except ValueError:
                         msg = resp.text[:200]
+                    if resp.status_code in RETRY_STATUS:
+                        last = f"Gemini API {resp.status_code}: {msg[:200]}"
+                        if attempt < retries:
+                            # Overload spikes pass: wait 15 s, 30 s, 60 s, 120 s.
+                            wait = min(backoff * 2 ** attempt, 120)
+                            log.warning("%s: %s; retrying in %.0f s", model, last, wait)
+                            time.sleep(wait)
+                            continue
+                        raise GeminiBusy(last)
                     raise RuntimeError(f"Gemini API {resp.status_code}: {msg[:200]}")
                 data = resp.json()
                 cand = data["candidates"][0]
@@ -196,7 +210,7 @@ def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, wo
                 text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
                 return json.loads(text)
             except RuntimeError:
-                raise  # a 4xx answer will not change on retry
+                raise  # a 4xx answer will not change on retry; GeminiBusy is final
             except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as e:
                 last = e
                 if attempt < retries:
@@ -253,14 +267,27 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
     ranker = f"gemini:{settings.gemini_model}"
     fallback_reason = "GEMINI_API_KEY not set"
     if api_key:
-        try:
-            result = call_gemini([_story_payload(s, snippet_chars) for s in candidates],
-                                 model=settings.gemini_model, api_key=api_key, top_n=top_n,
-                                 worth_max=worth_max, client=client,
-                                 editor_notes=settings.get("ranking.editor_notes", "") or "")
-        except Exception as e:
-            log.error("LLM ranking failed, using heuristic ranking: %s", e)
-            fallback_reason = str(e)[:160]
+        payload = [_story_payload(s, snippet_chars) for s in candidates]
+        # The main model, then backups that are tried only when it is overloaded.
+        models = [settings.gemini_model] + [m for m in (settings.get("ranking.fallback_models") or [])
+                                            if m and m != settings.gemini_model]
+        errors = []
+        for model in models:
+            try:
+                result = call_gemini(payload, model=model, api_key=api_key, top_n=top_n,
+                                     worth_max=worth_max, client=client,
+                                     editor_notes=settings.get("ranking.editor_notes", "") or "")
+                ranker = f"gemini:{model}"
+                break
+            except GeminiBusy as e:
+                log.error("%s stayed busy: %s", model, e)
+                errors.append(f"{model}: {e}")
+            except Exception as e:
+                log.error("LLM ranking failed with %s: %s", model, e)
+                errors.append(f"{model}: {e}")
+                break  # not an overload: another model would fail the same way
+        if result is None:
+            fallback_reason = "; ".join(errors)[:200]
     if result is None:
         log.warning("using heuristic ranking: %s", fallback_reason)
         out = heuristic_rank(candidates, now, top_n, worth_max)
@@ -294,6 +321,8 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
     return RankResult(chosen, picks, ranker)
 
 
+HEURISTIC_PER_SOURCE = 3
+
 TRY_HINTS = ("github.com", "huggingface.co", "openrouter.ai", "npmjs.com", "pypi.org")
 
 
@@ -304,7 +333,16 @@ def heuristic_rank(candidates: list[Story], now: datetime, top_n: int, worth_max
         s.focus_area = s.primary.focus_area
     candidates = [s for s in candidates if not s.possible_repeat_of]
     candidates.sort(key=lambda s: s.score, reverse=True)
-    chosen = apply_coverage(candidates[:top_n], candidates, top_n, 0)
+    # Without an LLM to judge, one prolific source (paper lists, repo search)
+    # could fill the whole digest, so each source gets at most a few places.
+    per_source: dict[str, int] = {}
+    capped = []
+    for s in candidates:
+        key = s.primary.collector or s.primary.source
+        if per_source.get(key, 0) < HEURISTIC_PER_SOURCE:
+            per_source[key] = per_source.get(key, 0) + 1
+            capped.append(s)
+    chosen = apply_coverage(capped[:top_n], capped, top_n, 0)
     picks = [WorthTrying(s.id, s.primary, f"Try it: {FOCUS_LABELS.get(s.focus_area, '')} pick from {s.primary.source}.")
              for s in candidates if any(h in s.primary.norm_url for h in TRY_HINTS)][:worth_max]
     return RankResult(chosen, picks, "heuristic (no LLM)")
