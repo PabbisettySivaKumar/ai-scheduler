@@ -155,3 +155,50 @@ def test_html_error_page_is_not_a_feed(ctx):
     from digest.collectors.feeds import parse_feed
     with pytest.raises(ValueError):
         parse_feed(make_source(), ctx, "<!DOCTYPE html><html><body>Not found</body></html>")
+
+
+def test_yahoo_news_keeps_only_ai(ctx):
+    import feedparser
+    from conftest import fixture
+    from digest.collectors.feeds import _AI_RE
+    from digest.normalize import clean_text
+    entries = feedparser.parse(fixture("yahoo.xml")).entries
+    expected = {clean_text(e.title) for e in entries
+                if _AI_RE.search(f"{clean_text(e.title)} {clean_text(e.get('summary', ''))}")}
+    items = run("yahoo_news", ctx, url="https://news.yahoo.com/rss/", focus_area="general")
+    assert {i.title for i in items} == expected and len(items) < len(entries)
+
+
+def test_npm_search(ctx):
+    items = run("npm_search", ctx, url="keywords:mcp", focus_area="mcp")
+    _check_shape(items)
+    assert all(i.title.startswith("npm package") and "npmjs.com" in i.url for i in items)
+
+
+def test_reddit_multi_subreddit(ctx):
+    items = run("reddit", ctx, url="LocalLLaMA+mcp", focus_area="general")
+    _check_shape(items)
+    assert {i.source for i in items} == {"r/LocalLLaMA", "r/mcp"}
+
+
+def test_every_source_type_has_a_collector():
+    from digest.collectors import apis, feeds, scrape  # noqa: F401
+    from digest.config import SOURCE_TYPES
+    assert SOURCE_TYPES <= set(REGISTRY)
+
+
+def test_sitemap_skips_undated_structural_pages(ctx):
+    from digest.models import Source
+    from digest.collectors.scrape import collect_sitemap
+    xml = """<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://lab.example/news/policy</loc></url>
+      <url><loc>https://lab.example/news/new-model</loc><lastmod>2026-12-04T01:00:00Z</lastmod></url>
+    </urlset>"""
+    import httpx
+    from digest.collectors.base import Context
+    client = httpx.Client(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, text=xml) if r.url.path == "/sitemap.xml" else httpx.Response(404)))
+    c = Context(client=client, now=ctx.now, since=ctx.since, user_agent="t")
+    items = collect_sitemap(Source(name="Lab", type="sitemap", url="https://lab.example/sitemap.xml",
+                                   focus_area="models", options={"include": "/news/"}), c)
+    assert [i.url for i in items] == ["https://lab.example/news/new-model"]

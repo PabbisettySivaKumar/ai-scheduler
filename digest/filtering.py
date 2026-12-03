@@ -37,10 +37,13 @@ def prepare(items: list[Item], history: History, now: datetime) -> list[Item]:
         key = (i.url_hash, i.source)
         by_key[key] = _prefer(by_key[key], i) if key in by_key else i
     unique = list(by_key.values())
-    seen = history.first_seen([i.url_hash for i in unique])
+    undated = [i for i in unique if i.published_at is None]
+    seen = history.first_seen([i.url_hash for i in undated])
     for i in unique:
         i.first_seen_at = seen.get(i.url_hash, now)
-    history.record_seen(unique)
+    # Only undated items need a first-seen record (dated items use their
+    # publish time); this keeps the committed history file small.
+    history.record_seen(undated)
     return unique
 
 

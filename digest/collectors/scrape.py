@@ -98,6 +98,10 @@ def collect_sitemap(source: Source, ctx: Context) -> list[Item]:
             entries.append((loc, lastmod))
     if not entries:
         raise ValueError("sitemap had no matching URLs")
+    if any(lm for _, lm in entries):
+        # When a sitemap dates its pages, undated entries are structural
+        # (category and index pages), not articles.
+        entries = [e for e in entries if e[1] is not None]
     budget = int(source.options.get("fetch_titles", 8))
     recent_days = timedelta(days=int(source.options.get("date_only_days", 3)))
 

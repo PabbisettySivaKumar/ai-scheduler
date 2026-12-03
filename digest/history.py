@@ -126,10 +126,11 @@ class History:
                          picks.pop(p.url_hash, None), p.title, p.url, p.source,
                          s.focus_area or p.focus_area, s.source_count, int(s.is_update)))
             # Every outlet's URL counts as sent so none of them repeats (F2).
+            # Only the hash is needed for these; it keeps the file small.
             for other in s.items:
                 if other.url_hash != p.url_hash:
                     rows.append((other.url_hash, digest.date, None, None, None, None,
-                                 other.title, other.url, other.source, s.focus_area, None, 0))
+                                 None, None, other.source, s.focus_area, None, 0))
         for w in digest.worth_trying:
             if w.item.url_hash in picks:
                 i = w.item

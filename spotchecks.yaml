@@ -1,0 +1,12 @@
+# Weekly spot checks by the reader (success metrics: relevance and coverage).
+# Add one entry per check; `python -m digest status --days 7` reports them.
+# Use what you learn to adjust ranking.editor_notes in config.yaml.
+#
+# - date: 2026-12-13        # the digest you checked
+#   useful: 21              # items judged useful
+#   total: 25
+#   missed:                 # major stories the digest missed (check Techmeme / HN front page)
+#     - "Example: Big model launch on Thursday"
+#   notes: "Too many routine library releases."
+
+spot_checks: []

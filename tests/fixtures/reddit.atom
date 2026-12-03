@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>top scoring links : LocalLLaMA+mcp</title>
+  <updated>2026-12-04T01:00:00+00:00</updated>
+  <entry>
+    <author><name>/u/example</name></author>
+    <category term="LocalLLaMA" label="r/LocalLLaMA"/>
+    <content type="html">&lt;p&gt;Benchmarks inside&lt;/p&gt;</content>
+    <id>t3_abc123</id>
+    <link href="https://www.reddit.com/r/LocalLLaMA/comments/abc123/new_open_model_beats_baseline/"/>
+    <updated>2026-12-03T20:00:00+00:00</updated>
+    <published>2026-12-03T19:00:00+00:00</published>
+    <title>New open model beats baseline on coding benchmarks</title>
+  </entry>
+  <entry>
+    <author><name>/u/other</name></author>
+    <category term="mcp" label="r/mcp"/>
+    <content type="html">&lt;p&gt;Server list&lt;/p&gt;</content>
+    <id>t3_def456</id>
+    <link href="https://www.reddit.com/r/mcp/comments/def456/my_new_mcp_server_for_postgres/"/>
+    <updated>2026-12-03T22:00:00+00:00</updated>
+    <published>2026-12-03T21:00:00+00:00</published>
+    <title>My new MCP server for Postgres</title>
+  </entry>
+</feed>

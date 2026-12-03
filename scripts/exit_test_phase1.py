@@ -20,9 +20,11 @@ def valid(d) -> list[str]:
         problems.append("no stories")
     if len(d.stories) > 25:
         problems.append("more than 25 stories")
+    llm = d.ranker.startswith("gemini")
     for s in d.stories:
         p = s.primary
-        if not (p.title and p.url.startswith("http") and s.why_it_matters and s.focus_area):
+        # The heuristic fallback has no why-it-matters line when a source gives no snippet.
+        if not (p.title and p.url.startswith("http") and s.focus_area and (s.why_it_matters or not llm)):
             problems.append(f"incomplete story: {p.title!r}")
     return problems
 

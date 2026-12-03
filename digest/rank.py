@@ -153,9 +153,12 @@ def _story_payload(s: Story, snippet_chars: int) -> dict:
 
 
 def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, worth_max: int,
-                client: httpx.Client | None = None, retries: int = 2) -> dict:
+                client: httpx.Client | None = None, retries: int = 2, editor_notes: str = "") -> dict:
     focus = "\n".join(f"- {k}: {v}" for k, v in FOCUS_DESCRIPTIONS.items())
     system = SYSTEM_PROMPT.format(max_return=top_n + 15, worth_max=worth_max, focus=focus)
+    if editor_notes.strip():
+        # Tuning from the reader's spot checks (config.yaml: ranking.editor_notes).
+        system += "\nEditor's notes from the reader's spot checks (follow them):\n" + editor_notes.strip() + "\n"
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": "Candidate stories (JSON):\n" + json.dumps(payload, ensure_ascii=False)}]}],
@@ -219,9 +222,10 @@ def apply_coverage(chosen: list[Story], pool: list[Story], top_n: int, min_score
     return chosen
 
 
-def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | None = None) -> RankResult:
-    top_n = int(settings.get("ranking.top_n", 25))
-    worth_max = int(settings.get("ranking.worth_trying_max", 5))
+def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | None = None,
+         top_n: int | None = None, worth_max: int | None = None) -> RankResult:
+    top_n = top_n or int(settings.get("ranking.top_n", 25))
+    worth_max = int(settings.get("ranking.worth_trying_max", 5)) if worth_max is None else worth_max
     min_score = float(settings.get("ranking.min_score", 40))
     snippet_chars = int(settings.get("ranking.snippet_chars", 300))
     candidates = select_candidates(
@@ -239,7 +243,8 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
         try:
             result = call_gemini([_story_payload(s, snippet_chars) for s in candidates],
                                  model=settings.gemini_model, api_key=api_key, top_n=top_n,
-                                 worth_max=worth_max, client=client)
+                                 worth_max=worth_max, client=client,
+                                 editor_notes=settings.get("ranking.editor_notes", "") or "")
         except Exception as e:
             log.error("LLM ranking failed, using heuristic ranking: %s", e)
     if result is None:

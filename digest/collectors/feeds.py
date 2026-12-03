@@ -10,6 +10,7 @@ from urllib.parse import quote_plus
 import feedparser
 
 from ..models import Item, Source
+from ..normalize import clean_text
 from .base import Context, collector, make_item
 
 # Used by `ai_filter: true` on general feeds (press, Yahoo, regulators) so
@@ -68,7 +69,8 @@ def parse_feed(source: Source, ctx: Context, text: str, *, publisher_in_title: b
                 title = head
             name = publisher or source.name
             snippet = ""  # Google News descriptions only repeat the title
-        if rx and not rx.search(f"{title} {snippet}"):
+        # Match visible text only: words inside HTML attributes (link URLs) do not count.
+        if rx and not rx.search(f"{clean_text(title)} {clean_text(snippet)}"):
             continue
         items.append(make_item(source, title=title, url=link, published_at=_entry_time(e),
                                snippet=snippet, ctx=ctx, source_name=name))

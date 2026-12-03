@@ -11,6 +11,10 @@ on:
         description: "Send even if today's digest was already delivered"
         type: boolean
         default: false
+      weekly:
+        description: "Also send the weekly rollup now (it runs on Sundays otherwise)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # commit the history file and digest pages back
@@ -43,6 +47,16 @@ jobs:
 
       - name: Daily digest
         run: python -m digest -v daily ${{ inputs.force && '--force' || '' }}
+
+      - name: Weekly rollup (Sundays IST)
+        # Runs after the daily digest so the week includes Sunday's stories.
+        if: success() || failure()
+        run: |
+          if [ "$(TZ=Asia/Kolkata date +%u)" = "7" ] || [ "${{ inputs.weekly }}" = "true" ]; then
+            python -m digest -v weekly ${{ inputs.force && '--force' || '' }}
+          else
+            echo "Not Sunday in IST; skipping the weekly rollup."
+          fi
 
       - name: Save history and pages
         if: always()

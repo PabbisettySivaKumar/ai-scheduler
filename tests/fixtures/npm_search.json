@@ -1,0 +1,293 @@
+{
+ "objects": [
+  {
+   "package": {
+    "name": "ai",
+    "keywords": [
+     "ai",
+     "vercel",
+     "sdk",
+     "llm",
+     "mcp",
+     "tool-calling",
+     "tools",
+     "structured-output",
+     "agent",
+     "agentic",
+     "generative",
+     "genai",
+     "chatbot",
+     "prompt",
+     "inference",
+     "language-model",
+     "streaming",
+     "openai",
+     "anthropic",
+     "claude",
+     "gemini",
+     "xai",
+     "grok"
+    ],
+    "version": "7.0.188",
+    "description": "AI SDK by Vercel - build apps like ChatGPT, Claude, Gemini, and more with a single interface for any model using the Vercel AI Gateway or go direct to OpenAI, Anthropic, Google, or any other model provider.",
+    "sanitized_name": "ai",
+    "publisher": {
+     "email": "npm-oidc-no-reply@github.com",
+     "actor": {
+      "name": "vercel-release-bot",
+      "type": "user",
+      "email": "infra+release@vercel.com"
+     },
+     "trustedPublisher": {
+      "oidcConfigId": "a34e934f-0775-4170-aaed-d6ba53e05009",
+      "id": "github"
+     },
+     "username": "GitHub Actions"
+    },
+    "maintainers": [
+     {
+      "email": "matheus.frndes@gmail.com",
+      "username": "matheuss"
+     },
+     {
+      "email": "rauchg@gmail.com",
+      "username": "rauchg"
+     },
+     {
+      "email": "matt.j.straka@gmail.com",
+      "username": "matt.straka"
+     },
+     {
+      "email": "infra+release@vercel.com",
+      "username": "vercel-release-bot"
+     },
+     {
+      "email": "team@zeit.co",
+      "username": "zeit-bot"
+     }
+    ],
+    "license": "Apache-2.0",
+    "date": "2026-12-02T23:36:32.446Z",
+    "links": {
+     "homepage": "https://ai-sdk.dev/docs",
+     "repository": "https://github.com/vercel/ai",
+     "bugs": "https://github.com/vercel/ai/issues",
+     "npm": "https://www.npmjs.com/package/ai"
+    }
+   }
+  },
+  {
+   "package": {
+    "name": "@modelcontextprotocol/sdk",
+    "keywords": [
+     "modelcontextprotocol",
+     "mcp"
+    ],
+    "version": "1.32.2",
+    "description": "Model Context Protocol implementation for TypeScript",
+    "sanitized_name": "@modelcontextprotocol/sdk",
+    "publisher": {
+     "email": "npm-oidc-no-reply@github.com",
+     "actor": {
+      "name": "jspahrsummers",
+      "type": "user",
+      "email": "justin@jspahrsummers.com"
+     },
+     "trustedPublisher": {
+      "oidcConfigId": "dbb65bf6-af49-4757-88a7-122fb1877ae5",
+      "id": "github"
+     },
+     "username": "GitHub Actions"
+    },
+    "maintainers": [
+     {
+      "email": "justin@jspahrsummers.com",
+      "username": "jspahrsummers"
+     },
+     {
+      "email": "paul@modelcontextprotocol.io",
+      "username": "pcarleton"
+     },
+     {
+      "email": "fweinberger@anthropic.com",
+      "username": "fweinberger"
+     },
+     {
+      "email": "david@modelcontextprotocol.io",
+      "username": "thedsp"
+     },
+     {
+      "email": "ochafik@anthropic.com",
+      "username": "ochafik-ant"
+     }
+    ],
+    "license": "MIT",
+    "date": "2026-10-23T18:11:38.362Z",
+    "links": {
+     "homepage": "https://modelcontextprotocol.io",
+     "repository": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+     "bugs": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+     "npm": "https://www.npmjs.com/package/@modelcontextprotocol/sdk"
+    }
+   }
+  },
+  {
+   "package": {
+    "name": "@modelcontextprotocol/client",
+    "keywords": [
+     "modelcontextprotocol",
+     "mcp",
+     "client"
+    ],
+    "version": "2.4.0",
+    "description": "Model Context Protocol implementation for TypeScript - Client package",
+    "sanitized_name": "@modelcontextprotocol/client",
+    "publisher": {
+     "email": "npm-oidc-no-reply@github.com",
+     "trustedPublisher": {
+      "oidcConfigId": "128b2bef-3e1d-43b5-a825-58db854927dd",
+      "id": "github"
+     },
+     "username": "GitHub Actions"
+    },
+    "maintainers": [
+     {
+      "email": "justin@jspahrsummers.com",
+      "username": "jspahrsummers"
+     },
+     {
+      "email": "paul@modelcontextprotocol.io",
+      "username": "pcarleton"
+     },
+     {
+      "email": "fweinberger@anthropic.com",
+      "username": "fweinberger"
+     },
+     {
+      "email": "david@modelcontextprotocol.io",
+      "username": "thedsp"
+     },
+     {
+      "email": "ochafik@anthropic.com",
+      "username": "ochafik-ant"
+     }
+    ],
+    "license": "Apache-2.0",
+    "date": "2026-10-23T18:21:05.614Z",
+    "links": {
+     "homepage": "https://modelcontextprotocol.io",
+     "repository": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+     "bugs": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+     "npm": "https://www.npmjs.com/package/@modelcontextprotocol/client"
+    }
+   }
+  },
+  {
+   "package": {
+    "name": "@modelcontextprotocol/core",
+    "keywords": [
+     "modelcontextprotocol",
+     "mcp",
+     "schemas",
+     "zod"
+    ],
+    "version": "2.4.0",
+    "description": "Model Context Protocol for TypeScript \u2014 public Zod schemas (spec + OAuth/OpenID)",
+    "sanitized_name": "@modelcontextprotocol/core",
+    "publisher": {
+     "email": "npm-oidc-no-reply@github.com",
+     "trustedPublisher": {
+      "oidcConfigId": "7e59aa82-0594-4d71-9c49-58da458b63de",
+      "id": "github"
+     },
+     "username": "GitHub Actions"
+    },
+    "maintainers": [
+     {
+      "email": "justin@jspahrsummers.com",
+      "username": "jspahrsummers"
+     },
+     {
+      "email": "paul@modelcontextprotocol.io",
+      "username": "pcarleton"
+     },
+     {
+      "email": "fweinberger@anthropic.com",
+      "username": "fweinberger"
+     },
+     {
+      "email": "david@modelcontextprotocol.io",
+      "username": "thedsp"
+     },
+     {
+      "email": "ochafik@anthropic.com",
+      "username": "ochafik-ant"
+     }
+    ],
+    "license": "Apache-2.0",
+    "date": "2026-10-23T18:19:54.299Z",
+    "links": {
+     "homepage": "https://modelcontextprotocol.io",
+     "repository": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+     "bugs": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+     "npm": "https://www.npmjs.com/package/@modelcontextprotocol/core"
+    }
+   }
+  },
+  {
+   "package": {
+    "name": "@modelcontextprotocol/server",
+    "keywords": [
+     "modelcontextprotocol",
+     "mcp",
+     "server"
+    ],
+    "version": "2.4.0",
+    "description": "Model Context Protocol implementation for TypeScript - Server package",
+    "sanitized_name": "@modelcontextprotocol/server",
+    "publisher": {
+     "email": "npm-oidc-no-reply@github.com",
+     "trustedPublisher": {
+      "oidcConfigId": "66932263-1458-43ad-9662-741c1a99f475",
+      "id": "github"
+     },
+     "username": "GitHub Actions"
+    },
+    "maintainers": [
+     {
+      "email": "justin@jspahrsummers.com",
+      "username": "jspahrsummers"
+     },
+     {
+      "email": "paul@modelcontextprotocol.io",
+      "username": "pcarleton"
+     },
+     {
+      "email": "fweinberger@anthropic.com",
+      "username": "fweinberger"
+     },
+     {
+      "email": "david@modelcontextprotocol.io",
+      "username": "thedsp"
+     },
+     {
+      "email": "ochafik@anthropic.com",
+      "username": "ochafik-ant"
+     },
+     {
+      "email": "cliff@futurescale.com",
+      "username": "cliffhall"
+     }
+    ],
+    "license": "Apache-2.0",
+    "date": "2026-10-23T18:20:13.773Z",
+    "links": {
+     "homepage": "https://modelcontextprotocol.io",
+     "repository": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+     "bugs": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+     "npm": "https://www.npmjs.com/package/@modelcontextprotocol/server"
+    }
+   }
+  }
+ ]
+}

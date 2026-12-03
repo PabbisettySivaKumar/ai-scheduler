@@ -13,6 +13,13 @@ ranking:
   max_candidates: 300       # pre-filter cap before the LLM call
   max_candidates_per_source: 25
   snippet_chars: 300
+  # Ranking tuning from the weekly spot checks (phase 4). Plain-English
+  # guidance appended to the ranking prompt; edit freely, no code change.
+  # Record each spot check in spotchecks.yaml so `status` can track relevance.
+  editor_notes: |
+    - Prefer primary announcements (a lab, registry or regulator) over press write-ups of them.
+    - Routine patch releases (x.y.Z) matter only if they fix something serious or add a notable feature.
+    - Funding news matters when it is large or about an Indian or fintech AI company.
 
 collection:
   window_hours: 24          # F1
@@ -36,3 +43,9 @@ delivery:
 
 health:
   failure_streak_alert: 3   # three failures in a row raise a footer note
+
+weekly:
+  top_n: 10                 # W1: the week's top 10 from the history
+  worth_trying_max: 5
+  tier3_max: 5              # benchmarks, proceedings and podcasts (tier 3 sources)
+  tier3_window_days: 7

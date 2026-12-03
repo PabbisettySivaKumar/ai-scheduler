@@ -39,6 +39,9 @@ ROUTES = [
     ("mistral.example/sitemap-0.xml", "sitemap_child.xml"),
     ("mistral.example/sitemap.xml", "sitemap_index.xml"),
     ("cursor.com/changelog", "cursor_changelog.html"),
+    ("registry.npmjs.org", "npm_search.json"),
+    ("news.yahoo.com", "yahoo.xml"),
+    ("reddit.com/r/", "reddit.atom"),
 ]
 
 

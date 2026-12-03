@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .config import load_settings, load_sources
-from .delivery import get_sender
+from .delivery import ConsoleSender, get_sender
 from .history import History
 from .pipeline import build_digest
 from .publish import page_url, publish_daily, rebuild_index, write_assets
@@ -85,6 +85,51 @@ def cmd_daily(args, settings) -> int:
         history.close()
 
 
+def cmd_weekly(args, settings) -> int:
+    from .publish import write_assets
+    from .weekly import build_weekly, record_weekly, render_weekly_page, render_weekly_telegram
+
+    history = History(settings.history_path)
+    now = datetime.now(timezone.utc)
+    sender = get_sender(settings, "console" if args.dry_run else args.channel)
+    try:
+        tz = ZoneInfo(settings.get("timezone", "Asia/Kolkata"))
+        today = now.astimezone(tz).date().isoformat()
+        if not args.dry_run and not args.force and history.already_delivered(today, kind="weekly"):
+            print(f"Weekly rollup for {today} was already delivered; use --force to send again.")
+            return 0
+        w = build_weekly(settings, history, now=now)
+        base = settings.base_url
+        w.page_url = f"{base}/weekly/{w.week}.html" if base else ""
+        messages = render_weekly_telegram(w, base)
+        if args.dry_run:
+            ConsoleSender().send_digest(messages)
+            return 0
+        site = settings.site_dir
+        write_assets(site)
+        (site / "weekly").mkdir(exist_ok=True)
+        (site / "weekly" / f"{w.week}.html").write_text(render_weekly_page(w))
+        rebuild_index(site)
+        sender.send_digest(messages)
+        record_weekly(history, w)
+        history.record_run(run_at=now, kind="weekly", digest_date=today, items_collected=len(w.top),
+                           items_after_filter=len(w.tier3), collectors_failed=0, delivered=True)
+        print(f"Weekly rollup delivered: {len(w.top)} stories, {len(w.picks)} picks, "
+              f"{len(w.tier3)} tier 3 items, {len(messages)} messages.")
+        return 0
+    except Exception as e:
+        log.exception("weekly run failed")
+        history.record_run(run_at=now, kind="weekly", digest_date="", items_collected=0,
+                           items_after_filter=0, collectors_failed=0, delivered=False,
+                           error=f"{type(e).__name__}: {e}"[:500])
+        if not args.dry_run:
+            notify_failure(settings, "⚠️ <b>AI Weekly Rollup failed.</b>\n"
+                           f"{esc(type(e).__name__)}: {esc(str(e)[:200])}")
+        return 1
+    finally:
+        history.close()
+
+
 def cmd_notify_failure(args, settings) -> int:
     """Called by the workflow when a step outside Python fails."""
     if FAILURE_MARKER.exists():
@@ -132,6 +177,22 @@ def cmd_status(args, settings) -> int:
                   f"{'yes' if ok else 'NO':<8} {r['items_after_filter'] or 0:>5} {r['collectors_failed'] or 0:>6}  "
                   f"{r['error'] or r['ranker'] or ''}")
         print(f"\nOn time: {on_time}/{args.days} days ({on_time / args.days:.0%}); current on-time streak: {streak} days")
+
+        sent = history.sent_between(start, today.isoformat())
+        ranked = [r for r in sent if r["rank"] is not None]
+        areas = {r["focus_area"] for r in ranked}
+        from .models import FOCUS_AREAS
+        missing = [a for a in FOCUS_AREAS if a not in areas]
+        print(f"Focus areas covered: {len(FOCUS_AREAS) - len(missing)}/7"
+              + (f" (missing: {', '.join(missing)})" if missing else " (all seven)"))
+        dup = history.db.execute(
+            "SELECT COUNT(*) FROM (SELECT url_hash FROM sent WHERE digest_date >= ? AND rank IS NOT NULL"
+            " GROUP BY url_hash HAVING COUNT(DISTINCT digest_date) > 1)", (start,)).fetchone()[0]
+        print(f"Repeated stories: {dup}")
+        updates = sum(1 for r in ranked if r["is_update"])
+        if updates:
+            print(f"Stories labelled Update: {updates}")
+        _print_spot_checks(start)
         bad = [r for r in history.source_health() if r["consecutive_failures"]]
         if bad:
             print("\nSources currently failing:")
@@ -172,6 +233,24 @@ def cmd_telegram_setup(args, settings) -> int:
     return 0
 
 
+def _print_spot_checks(start: str):
+    """Relevance metric: at least 20 of 25 judged useful (spotchecks.yaml)."""
+    import yaml
+
+    path = Path(__file__).resolve().parent.parent / "spotchecks.yaml"
+    if not path.exists():
+        return
+    checks = [c for c in (yaml.safe_load(path.read_text()) or {}).get("spot_checks", []) or []
+              if c and str(c.get("date", "")) >= start]
+    if not checks:
+        print("Spot checks: none recorded in this period (spotchecks.yaml)")
+        return
+    for c in checks:
+        useful, total = c.get("useful"), c.get("total", 25)
+        flag = "meets target" if useful is not None and useful >= 20 else "below target"
+        print(f"Spot check {c['date']}: {useful}/{total} useful ({flag}); missed: {len(c.get('missed') or [])}")
+
+
 def cmd_check_sources(args, settings) -> int:
     """Run every collector once and report item counts; nothing is stored."""
     from datetime import timedelta
@@ -203,6 +282,10 @@ def main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true", help="print only; write nothing")
     p.add_argument("--force", action="store_true", help="run even if today's digest was delivered")
     p.add_argument("--channel", choices=["telegram", "console"], help="override delivery.channel")
+    p = sub.add_parser("weekly", help="build and deliver the Sunday rollup")
+    p.add_argument("--dry-run", action="store_true", help="print only; write nothing")
+    p.add_argument("--force", action="store_true", help="run even if this week's rollup was delivered")
+    p.add_argument("--channel", choices=["telegram", "console"], help="override delivery.channel")
     p = sub.add_parser("check-sources", help="run each collector once and report")
     p.add_argument("--only", help="only sources whose name contains this text")
     p = sub.add_parser("notify-failure", help="send a failure notice (used by the workflow)")
@@ -219,7 +302,7 @@ def main(argv=None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
     settings = load_settings()
-    commands = {"daily": cmd_daily, "check-sources": cmd_check_sources,
+    commands = {"daily": cmd_daily, "weekly": cmd_weekly, "check-sources": cmd_check_sources,
                 "notify-failure": cmd_notify_failure, "rebuild-site": cmd_rebuild_site,
                 "status": cmd_status, "telegram-setup": cmd_telegram_setup}
     return commands[args.command](args, settings)
