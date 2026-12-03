@@ -210,7 +210,8 @@ sources:
   # Futures has no feed. They are read through Google News instead.
   - {name: Google News - Business Standard AI, type: google_news, url: "site:business-standard.com AI", focus_area: india, tier: 2, ai_filter: true}
   - {name: Hindu BusinessLine Info-tech, type: rss, url: "https://www.thehindubusinessline.com/info-tech/feeder/default.rss", focus_area: india, tier: 2, ai_filter: true}
-  - {name: Indian Express Tech, type: rss, url: "https://indianexpress.com/section/technology/feed/", focus_area: india, tier: 2, ai_filter: true}
+  # Indian Express returns 403 to GitHub's runners.
+  - {name: Google News - Indian Express AI, type: google_news, url: "site:indianexpress.com AI", focus_area: india, tier: 2, ai_filter: true}
   - {name: ETCIO, type: rss, url: "https://cio.economictimes.indiatimes.com/rss/topstories", focus_area: india, tier: 2, ai_filter: true}
   - {name: Rest of World, type: rss, url: "https://restofworld.org/feed/latest", focus_area: india, tier: 2, ai_filter: true}
   - name: Indian AI models
@@ -251,12 +252,13 @@ sources:
   - {name: Techmeme, type: rss, url: "https://www.techmeme.com/feed.xml", focus_area: general, tier: 2, ai_filter: true, weight: 1.2}
   - {name: smol.ai AI News, type: rss, url: "https://news.smol.ai/rss.xml", focus_area: general, tier: 2}
   - {name: Simon Willison, type: rss, url: "https://simonwillison.net/atom/everything/", focus_area: devtools, tier: 2}
-  - {name: Import AI, type: rss, url: "https://importai.substack.com/feed", focus_area: research, tier: 2}
+  # Substack returns 403 to GitHub's runners, so these use the authors' own mirrors.
+  - {name: Import AI, type: rss, url: "https://jack-clark.net/feed/", focus_area: research, tier: 2}
   - {name: Latent Space, type: rss, url: "https://www.latent.space/feed", focus_area: general, tier: 2}
   - {name: TLDR AI, type: rss, url: "https://tldr.tech/api/rss/ai", focus_area: general, tier: 2}
   - {name: Last Week in AI, type: rss, url: "https://lastweekin.ai/feed", focus_area: general, tier: 2}
   - {name: One Useful Thing, type: rss, url: "https://www.oneusefulthing.org/feed", focus_area: general, tier: 2}
-  - {name: Don't Worry About the Vase, type: rss, url: "https://thezvi.substack.com/feed", focus_area: general, tier: 2, weight: 0.7}
+  - {name: Don't Worry About the Vase, type: rss, url: "https://thezvi.wordpress.com/feed/", focus_area: general, tier: 2, weight: 0.7}
   - {name: TechCrunch AI, type: rss, url: "https://techcrunch.com/category/artificial-intelligence/feed/", focus_area: general, tier: 2}
   - {name: The Verge AI, type: rss, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", focus_area: general, tier: 2}
   - {name: Ars Technica AI, type: rss, url: "https://arstechnica.com/ai/feed/", focus_area: general, tier: 2}

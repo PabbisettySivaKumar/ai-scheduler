@@ -180,3 +180,28 @@ def test_coverage_swaps_out_overrepresented_area():
     india.id, india.score = 50, 50
     out = apply_coverage(chosen, chosen + [india], top_n=3, min_score=40)
     assert [s.focus_area for s in out].count("india") == 1 and len(out) == 3
+
+
+def test_old_history_file_is_migrated(tmp_path):
+    """A history file from before runs.delivered_at existed must still work."""
+    import sqlite3
+    from digest.history import History
+    path = tmp_path / "old.sqlite"
+    db = sqlite3.connect(path)
+    db.executescript("""CREATE TABLE runs (run_at TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'daily',
+        digest_date TEXT, items_collected INTEGER, items_after_filter INTEGER, collectors_failed INTEGER,
+        delivered INTEGER DEFAULT 0, ranker TEXT, error TEXT);""")
+    db.close()
+    h = History(path)
+    h.record_run(run_at=NOW, kind="daily", digest_date="2026-12-04", items_collected=1,
+                 items_after_filter=1, collectors_failed=0, delivered=True)
+    assert h.already_delivered("2026-12-04")
+    h.close()
+
+
+def test_fallback_reason_is_reported(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "bad")
+    reply = httpx.Response(400, json={"error": {"message": "API key not valid. Please pass a valid API key."}})
+    with httpx.Client(transport=httpx.MockTransport(lambda r: reply)) as c:
+        out = rank(_stories(3), settings, NOW, client=c)
+    assert out.ranker.startswith("heuristic") and "API key not valid" in out.ranker

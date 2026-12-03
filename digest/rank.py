@@ -180,16 +180,24 @@ def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, wo
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:
                     time.sleep(10 * (attempt + 1))
                     continue
-                resp.raise_for_status()
+                if resp.status_code >= 400:
+                    # Gemini explains the problem (bad key, unknown model) in the body.
+                    try:
+                        msg = resp.json().get("error", {}).get("message", "")
+                    except ValueError:
+                        msg = resp.text[:200]
+                    raise RuntimeError(f"Gemini API {resp.status_code}: {msg[:200]}")
                 data = resp.json()
                 parts = data["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
                 return json.loads(text)
+            except RuntimeError:
+                raise  # a 4xx answer will not change on retry
             except (httpx.HTTPError, KeyError, IndexError, json.JSONDecodeError) as e:
                 last = e
                 if attempt < retries:
                     time.sleep(5)
-        raise RuntimeError(f"Gemini call failed: {last}")
+        raise RuntimeError(f"Gemini call failed: {type(last).__name__}: {last}")
     finally:
         if own:
             client.close()
@@ -239,6 +247,7 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
     api_key = os.environ.get("GEMINI_API_KEY")
     result = None
     ranker = f"gemini:{settings.gemini_model}"
+    fallback_reason = "GEMINI_API_KEY not set"
     if api_key:
         try:
             result = call_gemini([_story_payload(s, snippet_chars) for s in candidates],
@@ -247,10 +256,12 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
                                  editor_notes=settings.get("ranking.editor_notes", "") or "")
         except Exception as e:
             log.error("LLM ranking failed, using heuristic ranking: %s", e)
+            fallback_reason = str(e)[:160]
     if result is None:
-        if not api_key:
-            log.warning("GEMINI_API_KEY not set: using heuristic ranking")
-        return heuristic_rank(candidates, now, top_n, worth_max)
+        log.warning("using heuristic ranking: %s", fallback_reason)
+        out = heuristic_rank(candidates, now, top_n, worth_max)
+        out.ranker = f"heuristic, no LLM ({fallback_reason})"
+        return out
 
     pool: list[Story] = []
     seen = set()

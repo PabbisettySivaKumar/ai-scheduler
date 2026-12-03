@@ -72,6 +72,23 @@ class History:
         self.db = sqlite3.connect(str(path))
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._migrate()
+
+    # Columns added after the first release. CREATE TABLE IF NOT EXISTS does
+    # not change an existing table, so older history files get them here.
+    MIGRATIONS = {
+        "runs": {"delivered_at": "TEXT"},
+    }
+
+    def _migrate(self):
+        for table, columns in self.MIGRATIONS.items():
+            have = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}
+            for col, decl in columns.items():
+                if col not in have:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+        # Dated items never need a first-seen record; older versions stored them.
+        self.db.execute("DELETE FROM items WHERE published_at IS NOT NULL")
+        self.db.commit()
 
     def close(self):
         self.db.commit()
@@ -153,7 +170,9 @@ class History:
                    ranker: str = "", error: str | None = None,
                    delivered_at: datetime | None = None):
         self.db.execute(
-            "INSERT OR REPLACE INTO runs VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "INSERT OR REPLACE INTO runs (run_at, kind, digest_date, items_collected,"
+            " items_after_filter, collectors_failed, delivered, ranker, error, delivered_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
             (_ts(run_at), kind, digest_date, items_collected, items_after_filter,
              collectors_failed, int(delivered), ranker, error,
              _ts(delivered_at or (datetime.now(timezone.utc) if delivered else None))))

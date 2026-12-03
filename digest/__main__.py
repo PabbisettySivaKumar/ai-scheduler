@@ -71,11 +71,14 @@ def cmd_daily(args, settings) -> int:
         return 0
     except Exception as e:
         log.exception("daily run failed")
-        history.record_run(run_at=now, kind="daily", digest_date=digest.date if digest else "",
-                           items_collected=digest.items_collected if digest else 0,
-                           items_after_filter=digest.items_after_filter if digest else 0,
-                           collectors_failed=digest.collectors_failed if digest else 0,
-                           delivered=False, error=f"{type(e).__name__}: {e}"[:500])
+        try:
+            history.record_run(run_at=now, kind="daily", digest_date=digest.date if digest else "",
+                               items_collected=digest.items_collected if digest else 0,
+                               items_after_filter=digest.items_after_filter if digest else 0,
+                               collectors_failed=digest.collectors_failed if digest else 0,
+                               delivered=False, error=f"{type(e).__name__}: {e}"[:500])
+        except Exception:
+            log.exception("could not record the failed run")  # never hide the original error
         if not args.dry_run:
             url = _run_url()
             notify_failure(settings, "⚠️ <b>AI Daily Digest failed today.</b>\n"
@@ -119,9 +122,12 @@ def cmd_weekly(args, settings) -> int:
         return 0
     except Exception as e:
         log.exception("weekly run failed")
-        history.record_run(run_at=now, kind="weekly", digest_date="", items_collected=0,
-                           items_after_filter=0, collectors_failed=0, delivered=False,
-                           error=f"{type(e).__name__}: {e}"[:500])
+        try:
+            history.record_run(run_at=now, kind="weekly", digest_date="", items_collected=0,
+                               items_after_filter=0, collectors_failed=0, delivered=False,
+                               error=f"{type(e).__name__}: {e}"[:500])
+        except Exception:
+            log.exception("could not record the failed run")
         if not args.dry_run:
             notify_failure(settings, "⚠️ <b>AI Weekly Rollup failed.</b>\n"
                            f"{esc(type(e).__name__)}: {esc(str(e)[:200])}")
