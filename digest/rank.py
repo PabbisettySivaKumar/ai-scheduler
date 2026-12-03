@@ -165,8 +165,9 @@ def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, wo
         "generationConfig": {
             "responseMimeType": "application/json",
             "responseSchema": RESPONSE_SCHEMA,
-            "temperature": 0.2,
-            "maxOutputTokens": 16384,
+            # Gemini 3 models think before answering and the thinking counts
+            # toward this limit; Google advises leaving temperature at default.
+            "maxOutputTokens": 32768,
         },
     }
     own = client is None
@@ -188,7 +189,10 @@ def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, wo
                         msg = resp.text[:200]
                     raise RuntimeError(f"Gemini API {resp.status_code}: {msg[:200]}")
                 data = resp.json()
-                parts = data["candidates"][0]["content"]["parts"]
+                cand = data["candidates"][0]
+                if cand.get("finishReason") == "MAX_TOKENS":
+                    raise RuntimeError("Gemini reply was cut off at maxOutputTokens")
+                parts = cand["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
                 return json.loads(text)
             except RuntimeError:

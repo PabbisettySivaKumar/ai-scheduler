@@ -6,7 +6,7 @@ timezone: Asia/Kolkata
 ranking:
   # Open question in the PRD: the project owner chooses the model.
   # Override without a code change with the GEMINI_MODEL environment variable.
-  gemini_model: gemini-2.5-flash
+  gemini_model: gemini-3.1-flash-lite
   top_n: 25                 # R2: at most this many stories, never padded
   worth_trying_max: 5       # R4
   min_score: 40             # stories scoring below this (0-100) are left out
