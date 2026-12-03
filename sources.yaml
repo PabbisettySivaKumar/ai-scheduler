@@ -85,3 +85,198 @@ sources:
   - {name: RBI Press Releases, type: rss, url: "https://www.rbi.org.in/pressreleases_rss.xml", focus_area: fintech, tier: 1, keywords: ["\\bAI\\b", "artificial intelligence", "machine learning", "FREE-AI", "algorithm", "digital lending", "fraud", "MuleHunter"]}
   - {name: Google News - AI fintech India, type: google_news, url: "AI fintech OR \"AI in banking\" India", focus_area: fintech, tier: 1}
   - {name: Google News - RBI SEBI NPCI AI, type: google_news, url: "(RBI OR SEBI OR NPCI) AND (AI OR \"artificial intelligence\")", focus_area: fintech, tier: 1}
+
+  # =====================================================================
+  # Source expansion (phase 3): tier 2 and tier 3, India and fintech depth,
+  # labs without feeds via sitemap or page scrape.
+  # =====================================================================
+
+  # ---------------------------------------------------------------- Models
+  - {name: Anthropic News, type: sitemap, url: "https://www.anthropic.com/sitemap.xml", include: "anthropic\\.com/(news|research)/[^/]+$", focus_area: models, tier: 1, weight: 1.3}
+  # xAI's sitemap lists its news pages on spacexsi.com.
+  - {name: xAI News, type: sitemap, url: "https://x.ai/sitemap.xml", include: "/news/[^/]+$", focus_area: models, tier: 1, weight: 1.2}
+  - {name: Meta AI Blog, type: scrape, url: "https://ai.meta.com/blog/", include: "ai\\.meta\\.com/blog/[^/?#]+/?$", title_strip: "^Read ", focus_area: models, tier: 1, weight: 1.2}
+  - {name: Mistral News, type: sitemap, url: "https://mistral.ai/sitemap.xml", include: "mistral\\.ai/news/[^/]+/?$", focus_area: models, tier: 1, weight: 1.1}
+  - {name: Apple ML Research, type: rss, url: "https://machinelearning.apple.com/rss.xml", focus_area: research, tier: 1}
+  - {name: Amazon Science, type: rss, url: "https://www.amazon.science/index.rss", focus_area: research, tier: 1, ai_filter: true}
+  - {name: NVIDIA Developer Blog, type: rss, url: "https://developer.nvidia.com/blog/feed", focus_area: devtools, tier: 2, ai_filter: true}
+  - name: Chinese lab models
+    type: hf_models
+    url: "https://huggingface.co/api/models"
+    focus_area: models
+    tier: 1
+    authors: [Qwen, deepseek-ai, zai-org, moonshotai, MiniMaxAI, baidu, tencent, ByteDance-Seed]
+  - name: Western lab open models
+    type: hf_models
+    url: "https://huggingface.co/api/models"
+    focus_area: models
+    tier: 1
+    authors: [meta-llama, mistralai, google, microsoft, nvidia, ibm-granite, allenai, CohereLabs]
+  - {name: AWS Machine Learning Blog, type: rss, url: "https://aws.amazon.com/blogs/machine-learning/feed/", focus_area: models, tier: 2}
+  - {name: AWS What's New AI, type: rss, url: "https://aws.amazon.com/about-aws/whats-new/recent/feed/", focus_area: models, tier: 2, keywords: ["Bedrock", "SageMaker", "Amazon Q", "Nova", "AgentCore", "\\bAI\\b"]}
+  - {name: Google Cloud AI Blog, type: rss, url: "https://cloudblog.withgoogle.com/products/ai-machine-learning/rss/", focus_area: models, tier: 2}
+  - {name: Databricks Blog, type: rss, url: "https://www.databricks.com/feed", focus_area: devtools, tier: 2, ai_filter: true}
+
+  # ------------------------------------------------------- Research papers
+  - {name: BAIR Blog, type: rss, url: "https://bair.berkeley.edu/blog/feed.xml", focus_area: research, tier: 2}
+  - {name: Stanford AI Lab Blog, type: rss, url: "https://ai.stanford.edu/blog/feed.xml", focus_area: research, tier: 2}
+  - {name: MIT News AI, type: rss, url: "https://news.mit.edu/rss/topic/artificial-intelligence2", focus_area: research, tier: 2}
+  - {name: Alignment Forum, type: rss, url: "https://www.alignmentforum.org/feed.xml?view=curated-rss", focus_area: research, tier: 2}
+  - {name: Lilian Weng, type: rss, url: "https://lilianweng.github.io/index.xml", focus_area: research, tier: 2}
+  - {name: Sebastian Raschka, type: rss, url: "https://magazine.sebastianraschka.com/feed", focus_area: research, tier: 2}
+  - {name: Chip Huyen, type: rss, url: "https://huyenchip.com/feed.xml", focus_area: research, tier: 2}
+  - {name: Eugene Yan, type: rss, url: "https://eugeneyan.com/rss/", focus_area: research, tier: 2}
+  - {name: Hamel Husain, type: rss, url: "https://hamel.dev/index.xml", focus_area: devtools, tier: 2}
+  - {name: Interconnects, type: rss, url: "https://www.interconnects.ai/feed", focus_area: research, tier: 2}
+  - {name: Andrej Karpathy, type: rss, url: "https://karpathy.bearblog.dev/feed/", focus_area: research, tier: 2}
+
+  # ------------------------------------------------------- Developer tools
+  - name: LLM framework releases
+    type: github_releases
+    url: "stanfordnlp/dspy"
+    focus_area: devtools
+    tier: 2
+    repos: [stanfordnlp/dspy, pydantic/pydantic-ai, 567-labs/instructor, deepset-ai/haystack, BerriAI/litellm, vercel/ai, mastra-ai/mastra, ml-explore/mlx, huggingface/text-generation-inference]
+  - name: Coding tool releases
+    type: github_releases
+    url: "Aider-AI/aider"
+    focus_area: devtools
+    tier: 2
+    repos: [Aider-AI/aider, cline/cline, continuedev/continue]
+  - name: Observability and eval releases
+    type: github_releases
+    url: "langfuse/langfuse"
+    focus_area: devtools
+    tier: 2
+    repos: [langfuse/langfuse, Arize-ai/phoenix, mlflow/mlflow, promptfoo/promptfoo, UKGovernmentBEIS/inspect_ai, explodinggradients/ragas, confident-ai/deepeval]
+  - name: Vector store releases
+    type: github_releases
+    url: "qdrant/qdrant"
+    focus_area: devtools
+    tier: 2
+    repos: [qdrant/qdrant, weaviate/weaviate, milvus-io/milvus, chroma-core/chroma, lancedb/lancedb, pgvector/pgvector]
+  - {name: GitHub Changelog, type: rss, url: "https://github.blog/changelog/feed/", focus_area: devtools, tier: 1, keywords: ["Copilot", "\\bAI\\b", "model", "agent", "MCP"]}
+  - {name: VS Code Updates, type: rss, url: "https://code.visualstudio.com/feed.xml", focus_area: devtools, tier: 2}
+  - {name: JetBrains AI Blog, type: rss, url: "https://blog.jetbrains.com/ai/feed/", focus_area: devtools, tier: 2}
+  - {name: Cursor Changelog, type: scrape, url: "https://cursor.com/changelog", item_selector: "article", link_selector: "a[href^='/changelog/']", title_selector: "h1", focus_area: devtools, tier: 1, min_title_len: 4}
+  - {name: GitHub rising RAG repos, type: github_search, url: "topic:rag", focus_area: devtools, tier: 1, min_stars: 150}
+  - {name: Product Hunt, type: rss, url: "https://www.producthunt.com/feed", focus_area: devtools, tier: 2, weight: 0.6, ai_filter: true}
+  - {name: Lobsters AI, type: rss, url: "https://lobste.rs/t/ai.rss", focus_area: devtools, tier: 2}
+  - {name: InfoQ AI, type: rss, url: "https://feed.infoq.com/ai-ml-data-eng/", focus_area: devtools, tier: 2}
+  - {name: The New Stack, type: rss, url: "https://thenewstack.io/feed/", focus_area: devtools, tier: 2, ai_filter: true}
+  - {name: Changelog News, type: rss, url: "https://changelog.com/news/feed", focus_area: devtools, tier: 2, ai_filter: true}
+  # Reddit rate-limits unauthenticated readers hard, so all subreddits go in
+  # one request. Reddit may block cloud IPs; source health will show it.
+  - {name: Reddit AI communities, type: reddit, url: "LocalLLaMA+MachineLearning+mcp+AI_Agents+LangChain+ClaudeAI+OpenAI+IndiaTech", focus_area: general, tier: 2, weight: 0.7, limit: 60, enabled: false}
+
+  # ------------------------------------------------------------ MCP, agents
+  - {name: MCP Blog, type: rss, url: "https://blog.modelcontextprotocol.io/index.xml", focus_area: mcp, tier: 1, weight: 1.2}
+  - {name: npm MCP packages, type: npm_search, url: "keywords:mcp", focus_area: mcp, tier: 2, weight: 0.5}
+  - name: Vendor MCP servers
+    type: github_releases
+    url: "github/github-mcp-server"
+    focus_area: mcp
+    tier: 2
+    repos: [github/github-mcp-server, cloudflare/mcp-server-cloudflare, awslabs/mcp, stripe/agent-toolkit, razorpay/razorpay-mcp-server, zerodha/kite-mcp-server]
+  - name: More agent framework releases
+    type: github_releases
+    url: "microsoft/agent-framework"
+    focus_area: agents
+    tier: 1
+    repos: [microsoft/agent-framework, microsoft/semantic-kernel, huggingface/smolagents, agno-agi/agno, letta-ai/letta, run-llama/workflows-py]
+  - name: Agent protocol releases
+    type: github_releases
+    url: "ag-ui-protocol/ag-ui"
+    focus_area: agents
+    tier: 2
+    repos: [ag-ui-protocol/ag-ui, agntcy/acp-sdk, openai/agents.md]
+  - name: Agent infrastructure releases
+    type: github_releases
+    url: "browser-use/browser-use"
+    focus_area: agents
+    tier: 2
+    repos: [browser-use/browser-use, browserbase/stagehand, e2b-dev/E2B, daytonaio/daytona]
+
+  # ----------------------------------------------------------------- India
+  - {name: ET Tech, type: rss, url: "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Inc42, type: rss, url: "https://inc42.com/feed/", focus_area: india, tier: 2, ai_filter: true}
+  - {name: YourStory, type: rss, url: "https://yourstory.com/feed", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Entrackr, type: rss, url: "https://entrackr.com/rss", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Analytics India Magazine, type: rss, url: "https://analyticsindiamag.com/feed/", focus_area: india, tier: 2}
+  - {name: MediaNama, type: rss, url: "https://www.medianama.com/feed/", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Moneycontrol Tech, type: rss, url: "https://www.moneycontrol.com/rss/technology.xml", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Mint Technology, type: rss, url: "https://www.livemint.com/rss/technology", focus_area: india, tier: 2, ai_filter: true}
+  # Business Standard, Finextra and VentureBeat refuse bot user agents; Fintech
+  # Futures has no feed. They are read through Google News instead.
+  - {name: Google News - Business Standard AI, type: google_news, url: "site:business-standard.com AI", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Hindu BusinessLine Info-tech, type: rss, url: "https://www.thehindubusinessline.com/info-tech/feeder/default.rss", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Indian Express Tech, type: rss, url: "https://indianexpress.com/section/technology/feed/", focus_area: india, tier: 2, ai_filter: true}
+  - {name: ETCIO, type: rss, url: "https://cio.economictimes.indiatimes.com/rss/topstories", focus_area: india, tier: 2, ai_filter: true}
+  - {name: Rest of World, type: rss, url: "https://restofworld.org/feed/latest", focus_area: india, tier: 2, ai_filter: true}
+  - name: Indian AI models
+    type: hf_models
+    url: "https://huggingface.co/api/models"
+    focus_area: india
+    tier: 1
+    authors: [sarvamai, ai4bharat, krutrim-ai-labs, CoRover, bharatgenai]
+  - {name: Google News - AI startup funding India, type: google_news, url: "AI startup India funding OR raises", focus_area: india, tier: 2}
+  - {name: Google News - Indian IT majors AI, type: google_news, url: "(TCS OR Infosys OR Wipro OR HCLTech OR \"Tech Mahindra\" OR Jio) AI", focus_area: india, tier: 2}
+  - {name: Yahoo News, type: yahoo_news, url: "https://news.yahoo.com/rss/", focus_area: general, tier: 2, weight: 0.6}
+
+  # --------------------------------------------------------- AI in fintech
+  - {name: RBI Notifications, type: rss, url: "https://www.rbi.org.in/notifications_rss.xml", focus_area: fintech, tier: 1, keywords: ["\\bAI\\b", "artificial intelligence", "machine learning", "model risk", "algorithm", "digital lending", "fraud"]}
+  - {name: RBI Speeches, type: rss, url: "https://www.rbi.org.in/speeches_rss.xml", focus_area: fintech, tier: 1, keywords: ["\\bAI\\b", "artificial intelligence", "machine learning", "technology", "fintech", "digital"]}
+  - {name: SEBI, type: rss, url: "https://www.sebi.gov.in/sebirss.xml", focus_area: fintech, tier: 1, keywords: ["\\bAI\\b", "artificial intelligence", "machine learning", "algo", "cyber"]}
+  - {name: Google News - NPCI UPI AI, type: google_news, url: "NPCI AI OR \"UPI\" AI OR \"agentic payments\" India", focus_area: fintech, tier: 1}
+  - {name: Google News - agentic payments, type: google_news, url: "\"agentic payments\" OR \"agentic commerce\"", focus_area: fintech, tier: 2, region: US}
+  - {name: Google News - Finextra AI, type: google_news, url: "site:finextra.com AI", focus_area: fintech, tier: 2, region: GB}
+  - {name: Google News - Fintech Futures AI, type: google_news, url: "site:fintechfutures.com AI", focus_area: fintech, tier: 2, region: GB}
+  - {name: PYMNTS AI, type: rss, url: "https://www.pymnts.com/artificial-intelligence-2/feed/", focus_area: fintech, tier: 2}
+  - {name: Banking Dive, type: rss, url: "https://www.bankingdive.com/feeds/news/", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: Payments Dive, type: rss, url: "https://www.paymentsdive.com/feeds/news/", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: Tearsheet, type: rss, url: "https://tearsheet.co/feed/", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: ETBFSI, type: rss, url: "https://bfsi.economictimes.indiatimes.com/rss/topstories", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: Fintech Brainfood, type: rss, url: "https://www.fintechbrainfood.com/feed", focus_area: fintech, tier: 2}
+  - {name: Stripe Blog, type: rss, url: "https://stripe.com/blog/feed.rss", focus_area: fintech, tier: 2}
+  - {name: Zerodha Tech, type: rss, url: "https://zerodha.tech/index.xml", focus_area: fintech, tier: 2}
+  - {name: Razorpay Engineering, type: rss, url: "https://engineering.razorpay.com/feed", focus_area: fintech, tier: 2}
+  - {name: FSB Publications, type: rss, url: "https://www.fsb.org/feed/", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: FCA News, type: rss, url: "https://www.fca.org.uk/news/rss.xml", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: CFPB Newsroom, type: rss, url: "https://www.consumerfinance.gov/about-us/newsroom/feed/", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: SEC Press Releases, type: rss, url: "https://www.sec.gov/news/pressreleases.rss", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: Federal Reserve Press, type: rss, url: "https://www.federalreserve.gov/feeds/press_all.xml", focus_area: fintech, tier: 2, ai_filter: true}
+  - {name: NBER New Papers, type: rss, url: "https://www.nber.org/rss/new.xml", focus_area: fintech, tier: 2, ai_filter: true}
+
+  # ---------------------------------------------------------- Cross-cutting
+  - {name: Techmeme, type: rss, url: "https://www.techmeme.com/feed.xml", focus_area: general, tier: 2, ai_filter: true, weight: 1.2}
+  - {name: smol.ai AI News, type: rss, url: "https://news.smol.ai/rss.xml", focus_area: general, tier: 2}
+  - {name: Simon Willison, type: rss, url: "https://simonwillison.net/atom/everything/", focus_area: devtools, tier: 2}
+  - {name: Import AI, type: rss, url: "https://importai.substack.com/feed", focus_area: research, tier: 2}
+  - {name: Latent Space, type: rss, url: "https://www.latent.space/feed", focus_area: general, tier: 2}
+  - {name: TLDR AI, type: rss, url: "https://tldr.tech/api/rss/ai", focus_area: general, tier: 2}
+  - {name: Last Week in AI, type: rss, url: "https://lastweekin.ai/feed", focus_area: general, tier: 2}
+  - {name: One Useful Thing, type: rss, url: "https://www.oneusefulthing.org/feed", focus_area: general, tier: 2}
+  - {name: Don't Worry About the Vase, type: rss, url: "https://thezvi.substack.com/feed", focus_area: general, tier: 2, weight: 0.7}
+  - {name: TechCrunch AI, type: rss, url: "https://techcrunch.com/category/artificial-intelligence/feed/", focus_area: general, tier: 2}
+  - {name: The Verge AI, type: rss, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", focus_area: general, tier: 2}
+  - {name: Ars Technica AI, type: rss, url: "https://arstechnica.com/ai/feed/", focus_area: general, tier: 2}
+  - {name: Google News - VentureBeat AI, type: google_news, url: "site:venturebeat.com AI", focus_area: general, tier: 2, region: US}
+  - {name: MIT Technology Review AI, type: rss, url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", focus_area: general, tier: 2}
+  - {name: Wired AI, type: rss, url: "https://www.wired.com/feed/tag/ai/latest/rss", focus_area: general, tier: 2}
+  - {name: The Decoder, type: rss, url: "https://the-decoder.com/feed/", focus_area: general, tier: 2}
+  - {name: The Register AI, type: rss, url: "https://www.theregister.com/software/ai_ml/headlines.atom", focus_area: general, tier: 2}
+  - {name: 404 Media, type: rss, url: "https://www.404media.co/rss/", focus_area: general, tier: 2, ai_filter: true}
+  - {name: Google News - Reuters AI, type: google_news, url: "site:reuters.com artificial intelligence", focus_area: general, tier: 2, region: US}
+  - {name: NIST News, type: rss, url: "https://www.nist.gov/news-events/news/rss.xml", focus_area: general, tier: 2, ai_filter: true}
+  - {name: CSET, type: rss, url: "https://cset.georgetown.edu/feed/", focus_area: general, tier: 2}
+  - {name: Google News - EU AI Act, type: google_news, url: "\"AI Act\" EU OR \"AI Office\"", focus_area: general, tier: 2, region: US}
+
+  # ------------------------------------------------- Tier 3: weekly rollup
+  - {name: Epoch AI, type: rss, url: "https://epoch.ai/atom.xml", focus_area: research, tier: 3}
+  - {name: METR, type: rss, url: "https://metr.org/feed.xml", focus_area: research, tier: 3}
+  - {name: ARC Prize Blog, type: sitemap, url: "https://arcprize.org/sitemap.xml", include: "arcprize\\.org/blog/.+", focus_area: research, tier: 3}
+  - {name: Dwarkesh Podcast, type: rss, url: "https://www.dwarkesh.com/feed", focus_area: general, tier: 3}
+  - {name: Practical AI Podcast, type: rss, url: "https://changelog.com/practicalai/feed", focus_area: general, tier: 3}
+  - {name: Cognitive Revolution, type: rss, url: "https://feeds.megaphone.fm/RINTP3108857801", focus_area: general, tier: 3}
+  - {name: TWIML AI Podcast, type: rss, url: "https://feeds.megaphone.fm/MLN2155636147", focus_area: general, tier: 3}
+  - {name: No Priors, type: rss, url: "https://feeds.megaphone.fm/nopriors", focus_area: general, tier: 3}

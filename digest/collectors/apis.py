@@ -21,20 +21,30 @@ def _iso(s: str | None) -> datetime | None:
 
 @collector("hf_models")
 def collect_hf_models(source: Source, ctx: Context) -> list[Item]:
-    """Trending models (default) or one organisation's newest models.
+    """Trending models (default) or the newest models of some organisations.
 
     Trending models carry no "trending since" time, so they use the time they
     were first seen (published_at=None) and are limited to recently created
-    ones. With `author:` set, models are sorted by creation time instead.
+    ones. With `authors:` (or `author:`), each organisation's models are
+    listed by creation time instead.
     """
-    author = source.options.get("author")
+    authors = source.options.get("authors") or ([source.options["author"]] if source.options.get("author") else [])
     limit = int(source.options.get("limit", 40))
-    if author:
-        url = f"https://huggingface.co/api/models?author={author}&sort=createdAt&direction=-1&limit={limit}"
-    else:
-        url = f"https://huggingface.co/api/models?sort=trendingScore&limit={limit}"
-    data = ctx.get(url).json()
     max_age = timedelta(days=int(source.options.get("max_age_days", 14)))
+    if authors:
+        batches = []
+        errors = []
+        for a in authors:
+            try:
+                batches.append(ctx.get(f"https://huggingface.co/api/models?author={a}&sort=createdAt"
+                                       f"&direction=-1&limit={min(limit, 20)}").json())
+            except Exception as e:
+                errors.append(f"{a}: {e}")
+        if errors and len(errors) == len(authors):
+            raise RuntimeError("; ".join(errors)[:300])
+        data = [m for b in batches for m in b]
+    else:
+        data = ctx.get(f"https://huggingface.co/api/models?sort=trendingScore&limit={limit}").json()
     items = []
     for m in data:
         created = _iso(m.get("createdAt"))
@@ -48,7 +58,8 @@ def collect_hf_models(source: Source, ctx: Context) -> list[Item]:
         items.append(make_item(
             source, title=f"{mid} ({m.get('pipeline_tag') or 'model'}) on Hugging Face",
             url=f"https://huggingface.co/{mid}",
-            published_at=created if author else None, snippet=snippet, ctx=ctx,
+            published_at=created if authors else None, snippet=snippet, ctx=ctx,
+            source_name=f"Hugging Face: {mid.split('/')[0]}" if authors else None,
         ))
     return items
 

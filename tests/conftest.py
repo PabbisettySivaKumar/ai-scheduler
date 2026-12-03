@@ -36,6 +36,9 @@ ROUTES = [
     ("hn.algolia.com", "hn.json"),
     ("api.github.com/search", "github_search.json"),
     ("openai.com/news/rss.xml", "openai_rss.xml"),
+    ("mistral.example/sitemap-0.xml", "sitemap_child.xml"),
+    ("mistral.example/sitemap.xml", "sitemap_index.xml"),
+    ("cursor.com/changelog", "cursor_changelog.html"),
 ]
 
 
@@ -47,10 +50,9 @@ def recorded_handler(request: httpx.Request) -> httpx.Response:
     if "broken.example" in url:
         return httpx.Response(500, text="boom")
     if url.endswith("/robots.txt"):
+        if "blocked.example" in url:
+            return httpx.Response(200, text="User-agent: *\nDisallow: /")
         return httpx.Response(404)
-    for f in FIXTURES.glob("page_*.html"):
-        if f.stem.removeprefix("page_") in url:
-            return httpx.Response(200, text=f.read_text())
     return httpx.Response(404, text="not recorded: " + url)
 
 

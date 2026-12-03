@@ -48,8 +48,9 @@ def _keyword_filter(source: Source, default_ai_filter: bool = False):
 def parse_feed(source: Source, ctx: Context, text: str, *, publisher_in_title: bool = False,
                source_name: str | None = None, default_ai_filter: bool = False) -> list[Item]:
     feed = feedparser.parse(text)
-    if feed.bozo and not feed.entries:
-        raise ValueError(f"not a valid feed: {feed.get('bozo_exception')}")
+    if not feed.entries and (feed.bozo or not feed.version):
+        # e.g. an HTML error page served with status 200
+        raise ValueError(f"not a valid feed: {feed.get('bozo_exception') or 'no feed found'}")
     rx = _keyword_filter(source, default_ai_filter)
     items: list[Item] = []
     for e in feed.entries:
@@ -82,10 +83,21 @@ def collect_rss(source: Source, ctx: Context) -> list[Item]:
 
 @collector("reddit")
 def collect_reddit(source: Source, ctx: Context) -> list[Item]:
-    # url is a subreddit name, e.g. "LocalLLaMA". Top posts of the day.
-    sub = source.url.strip("/").removeprefix("r/")
-    resp = ctx.get(f"https://www.reddit.com/r/{sub}/top/.rss?t=day&limit=25")
-    return parse_feed(source, ctx, resp.text, source_name=f"r/{sub}")
+    """Top posts of the day. url is one subreddit or several joined with "+",
+    e.g. "LocalLLaMA+mcp": one request for all, which Reddit's strict rate
+    limits for unauthenticated readers require."""
+    subs = source.url.strip("/").removeprefix("r/")
+    limit = int(source.options.get("limit", 50))
+    resp = ctx.get(f"https://www.reddit.com/r/{subs}/top/.rss?t=day&limit={limit}")
+    items = parse_feed(source, ctx, resp.text, source_name="Reddit")
+    feed = feedparser.parse(resp.text)
+    by_link = {e.get("link"): e for e in feed.entries}
+    for i in items:
+        e = by_link.get(i.url)
+        tags = (e or {}).get("tags") or []
+        if tags and tags[0].get("term"):
+            i.source = f"r/{tags[0]['term']}"
+    return items
 
 
 @collector("google_news")

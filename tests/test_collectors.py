@@ -1,4 +1,5 @@
 """Each collector type runs against a recorded sample response (maintainability NFR)."""
+import re
 from datetime import timedelta
 
 from conftest import NOW, make_source
@@ -110,3 +111,47 @@ def test_sources_yaml_is_valid():
     sources = load_sources()
     assert len(sources) >= 20
     assert {s.focus_area for s in sources} >= {"models", "research", "devtools", "mcp", "agents", "india", "fintech"}
+
+
+# ------------------------------------------------- C5 scrape and sitemaps
+def test_sitemap_index_followed_and_filtered(ctx):
+    from datetime import datetime, timezone
+    ctx.now = datetime(2026, 11, 13, tzinfo=timezone.utc)
+    ctx.since = ctx.now - timedelta(hours=24)
+    items = run("sitemap", ctx, url="https://mistral.example/sitemap.xml", include=r"/news/[^/]+/?$")
+    _check_shape(items)
+    assert all("/news/" in i.url for i in items)
+    fresh = [i for i in items if i.published_at and i.published_at >= ctx.since]
+    assert len(fresh) == 1 and fresh[0].title  # slug title when the page fetch fails
+
+
+def test_scrape_respects_robots(ctx):
+    import pytest
+    with pytest.raises(PermissionError):
+        run("scrape", ctx, url="https://blocked.example/blog")
+
+
+def test_scrape_cursor_changelog(ctx):
+    from datetime import datetime, timezone
+    opts = dict(url="https://cursor.com/changelog", item_selector="article",
+                link_selector="a[href^='/changelog/']", title_selector="h1", min_title_len=4)
+    ctx.now = datetime(2026, 11, 7, tzinfo=timezone.utc)
+    items = run("scrape", ctx, **opts)
+    assert items and all(i.url.startswith("https://cursor.com/changelog/") for i in items)
+    assert all(i.published_at is None for i in items)       # midnight dates -> first seen
+    assert not any(re.match(r"^[A-Z][a-z]{2} \d", i.title) for i in items)  # titles, not dates
+    ctx.now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    assert run("scrape", ctx, **opts) == []                 # old entries skipped, no error
+
+
+def test_scrape_layout_change_is_an_error(ctx):
+    import pytest
+    with pytest.raises(ValueError):
+        run("scrape", ctx, url="https://cursor.com/changelog", item_selector="div.nothing-here")
+
+
+def test_html_error_page_is_not_a_feed(ctx):
+    import pytest
+    from digest.collectors.feeds import parse_feed
+    with pytest.raises(ValueError):
+        parse_feed(make_source(), ctx, "<!DOCTYPE html><html><body>Not found</body></html>")
