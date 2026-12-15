@@ -38,6 +38,11 @@ jobs:
       PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The branch tip when the job starts, not the commit at trigger
+          # time: a run queued behind another must see that run's history,
+          # or it would send today's digest a second time.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v6
         with:
@@ -72,7 +77,15 @@ jobs:
           fi
           git commit -m "Digest $(TZ=Asia/Kolkata date +%F)"
           for attempt in 1 2 3; do
-            git pull --rebase --quiet && git push --quiet && exit 0
+            if git pull --rebase --quiet; then
+              git push --quiet && exit 0
+            else
+              # Another run changed the history file meanwhile. Keep that
+              # version; the runs are serialised, so this one is the extra.
+              git rebase --abort || true
+              echo "::error::Could not merge with a newer commit on main; this run's history was not saved."
+              exit 1
+            fi
             sleep 5
           done
           exit 1
