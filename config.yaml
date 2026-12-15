@@ -11,7 +11,7 @@ ranking:
   # its retries. A backup your key cannot call is skipped (see the run log).
   fallback_models:
     - gemini-3-flash-preview
-    - gemini-2.5-flash
+    - gemini-3.5-flash-lite
   top_n: 25                 # R2: at most this many stories, never padded
   worth_trying_max: 5       # R4
   min_score: 40             # stories scoring below this (0-100) are left out
