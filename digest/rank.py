@@ -43,9 +43,11 @@ Your job:
 Weigh real-world significance, novelty, relevance to the focus areas below, \
 primary-source confirmation and source count. Minor patch releases, \
 marketing, listicles, opinion pieces and duplicates score low.
-2. Return the {max_return} best stories at most, best first. Include the best \
-story from each focus area when it is reasonably important. Do not include \
-weak stories just to fill space.
+2. Return your {max_return} best stories, best first (all of them if there \
+are fewer candidates). Score honestly: weak stories get low scores and the \
+digest leaves out everything under {min_score}, so do not stop early to keep \
+the list short. Include the best story from each focus area when it is \
+reasonably important.
 3. For each, write one line (max 25 words) on why it matters to this reader.
 4. Pick up to {worth_max} "worth trying" items: tools, models, repos or \
 servers the reader can actually use today. For each, one line (max 20 words) \
@@ -161,9 +163,10 @@ RETRY_STATUS = (429, 500, 502, 503, 504)
 
 def call_gemini(payload: list[dict], *, model: str, api_key: str, top_n: int, worth_max: int,
                 client: httpx.Client | None = None, retries: int = 4, editor_notes: str = "",
-                backoff: float = 15.0) -> dict:
+                backoff: float = 15.0, min_score: float = 40) -> dict:
     focus = "\n".join(f"- {k}: {v}" for k, v in FOCUS_DESCRIPTIONS.items())
-    system = SYSTEM_PROMPT.format(max_return=top_n + 15, worth_max=worth_max, focus=focus)
+    system = SYSTEM_PROMPT.format(max_return=top_n + 15, worth_max=worth_max, focus=focus,
+                                  min_score=int(min_score))
     if editor_notes.strip():
         # Tuning from the reader's spot checks (config.yaml: ranking.editor_notes).
         system += "\nEditor's notes from the reader's spot checks (follow them):\n" + editor_notes.strip() + "\n"
@@ -272,10 +275,13 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
         models = [settings.gemini_model] + [m for m in (settings.get("ranking.fallback_models") or [])
                                             if m and m != settings.gemini_model]
         errors = []
-        for model in models:
+        for i, model in enumerate(models):
             try:
+                # Backups get one retry: the job has a time limit and the main
+                # model already used most of it waiting.
                 result = call_gemini(payload, model=model, api_key=api_key, top_n=top_n,
-                                     worth_max=worth_max, client=client,
+                                     worth_max=worth_max, client=client, min_score=min_score,
+                                     retries=4 if i == 0 else 1,
                                      editor_notes=settings.get("ranking.editor_notes", "") or "")
                 ranker = f"gemini:{model}"
                 break
@@ -285,7 +291,9 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
             except Exception as e:
                 log.error("LLM ranking failed with %s: %s", model, e)
                 errors.append(f"{model}: {e}")
-                break  # not an overload: another model would fail the same way
+                if i == 0:
+                    break  # not an overload: another model would fail the same way
+                # A backup the key cannot call (retired or unknown ID): try the next.
         if result is None:
             fallback_reason = "; ".join(errors)[:200]
     if result is None:

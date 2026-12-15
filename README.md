@@ -71,11 +71,44 @@ without a code change by setting the repository variable `GEMINI_MODEL`.
    folder `/docs`.
 4. **Settings → Actions → General → Workflow permissions**: "Read and write
    permissions" (the run commits the history file and pages back).
-5. **Actions → AI Daily Digest → Run workflow** for a first run. After that it
-   runs every day at 02:30 UTC (8:00 am IST).
+5. **Actions → AI Daily Digest → Run workflow** for a first run (tick
+   "force" before 07:30 IST). After that it runs every day at 02:30 UTC
+   (8:00 am IST); see step 4 to make that time reliable.
 
 GitHub disables scheduled workflows in a repository with no activity for 60
 days. The daily commit of the history file counts as activity.
+
+### 4. On-time delivery (external trigger)
+
+GitHub starts scheduled workflows "best effort". In December 2026 this
+repository's 02:30 UTC run started 8 to 16 hours late every day, so the
+digest arrived in the evening. The fix the PRD allows is another scheduler:
+an outside cron service starts the workflow at 8:00 am IST through GitHub's
+API, and the GitHub schedule stays as a backup. A digest is never sent twice
+in a day, and none is sent before `delivery.earliest_send` (07:30 IST), so
+a backup run that GitHub starts after midnight does nothing.
+
+1. Create a token: GitHub → Settings → Developer settings → Personal access
+   tokens → **Fine-grained tokens** → Generate. Repository access: **Only
+   select repositories** → this repository. Permissions → Repository →
+   **Actions: Read and write** (nothing else). Pick the longest expiry you
+   are comfortable with and note the date: the trigger stops working when
+   the token expires.
+2. Create a free account at [cron-job.org](https://cron-job.org) and add a
+   cron job:
+   - URL: `https://api.github.com/repos/<owner>/<repo>/actions/workflows/digest.yml/dispatches`
+   - Schedule: every day at **08:00**, time zone **Asia/Kolkata**
+   - Advanced → Request method: **POST**
+   - Headers: `Authorization: Bearer <token>`,
+     `Accept: application/vnd.github+json`,
+     `X-GitHub-Api-Version: 2022-11-28`
+   - Request body: `{"ref":"main"}`
+3. Use "Test run": GitHub answers **204** and a run appears under Actions
+   within a minute. (Today's digest is not sent again if it already was.)
+
+The token can only start this repository's workflows; it is stored at the
+cron service, never in the repository. Any other scheduler that can send
+that POST (Google Cloud Scheduler, a Cloudflare Worker cron) works the same.
 
 ## Running locally
 
@@ -92,7 +125,13 @@ python -m pytest -q tests                   # tests on recorded sample responses
 
 Without `GEMINI_API_KEY`, ranking falls back to a heuristic (source tier,
 number of outlets, recency) and the digest footer says so. The same fallback
-is used if the Gemini call fails, so a digest still goes out.
+is used if the Gemini call fails, so a digest still goes out. When the main
+model stays overloaded, the backups in `ranking.fallback_models` are tried
+first; a backup the key cannot call is skipped.
+
+Each run collects the last 24 hours, or back to the previous digest's run if
+that was longer ago (at most `collection.max_window_hours`), so a late run
+leaves no gap.
 
 `DIGEST_HISTORY` and `DIGEST_SITE_DIR` point a run at another history file and
 site folder, which is useful for experiments.

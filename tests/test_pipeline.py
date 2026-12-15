@@ -265,3 +265,75 @@ def test_heuristic_caps_each_source(settings, monkeypatch):
         s.primary.collector = "Paper list"
     out = rank(stories, settings, NOW)
     assert sum(s.primary.collector == "Paper list" for s in out.stories) == 3
+
+
+def test_unknown_backup_skipped_for_next_one(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr("digest.rank.time.sleep", lambda s: None)
+    settings.raw["ranking"]["fallback_models"] = ["retired-model", "backup-model"]
+
+    def handler(request):
+        if "retired-model" in str(request.url):
+            return httpx.Response(404, json={"error": {"message": "model not found"}})
+        if "backup-model" in str(request.url):
+            return gemini_response(_ok_reply([0]))
+        return httpx.Response(503, json={"error": {"message": "high demand"}})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        out = rank(_stories(2), settings, NOW, client=c)
+    assert out.ranker == "gemini:backup-model"
+
+
+def test_prompt_asks_for_full_list(settings, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    prompts = []
+
+    def handler(request):
+        import json
+        prompts.append(json.loads(request.content)["systemInstruction"]["parts"][0]["text"])
+        return gemini_response(_ok_reply([0]))
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        rank(_stories(2), settings, NOW, client=c)
+    assert "Return your 40 best stories" in prompts[0] and "under 40" in prompts[0]
+
+
+# ------------------------------------------------- late scheduled runs
+def _delivered(history, at):
+    history.record_run(run_at=at, kind="daily", digest_date=at.date().isoformat(), items_collected=1,
+                       items_after_filter=1, collectors_failed=0, delivered=True)
+
+
+def test_window_covers_gap_since_last_run(settings, history):
+    from digest.pipeline import collection_since
+    assert collection_since(settings, history, NOW) == NOW - timedelta(hours=24)  # no history
+    _delivered(history, NOW - timedelta(hours=26))
+    assert collection_since(settings, history, NOW) == NOW - timedelta(hours=26)
+
+
+def test_window_not_shortened_or_unbounded(settings, history):
+    from digest.pipeline import collection_since
+    _delivered(history, NOW - timedelta(hours=20))  # runs closer than 24 h: keep 24 h
+    assert collection_since(settings, history, NOW) == NOW - timedelta(hours=24)
+    h2 = type(history)(":memory:")
+    _delivered(h2, NOW - timedelta(days=5))  # long outage: capped at 48 h
+    assert collection_since(settings, h2, NOW) == NOW - timedelta(hours=48)
+    h2.close()
+
+
+def test_too_early_to_send(settings):
+    from datetime import datetime, timezone
+    from digest.__main__ import too_early
+    # 00:30 IST = 19:00 UTC the day before; 08:00 IST = 02:30 UTC.
+    assert too_early(settings, datetime(2026, 12, 14, 19, 0, tzinfo=timezone.utc))
+    assert not too_early(settings, datetime(2026, 12, 15, 2, 30, tzinfo=timezone.utc))
+    assert not too_early(settings, datetime(2026, 12, 15, 17, 0, tzinfo=timezone.utc))
+
+
+def test_stale_sources_forgotten(history):
+    from conftest import make_source
+    from digest.models import CollectorResult
+    history.update_source_status([CollectorResult(make_source(name="Old"), [], None)], NOW)
+    history.update_source_status([CollectorResult(make_source(name="New"), [], None)], NOW)
+    assert history.forget_sources({"New"}) == 1
+    assert [r["source"] for r in history.db.execute("SELECT source FROM source_status")] == ["New"]

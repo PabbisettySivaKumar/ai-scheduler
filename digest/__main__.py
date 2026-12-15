@@ -37,6 +37,16 @@ def _run_url() -> str:
     return f"{server}/{repo}/actions/runs/{run}" if server and repo and run else ""
 
 
+def too_early(settings, now: datetime) -> bool:
+    """True before delivery.earliest_send (local time, "HH:MM")."""
+    earliest = str(settings.get("delivery.earliest_send", "07:30") or "")
+    if not earliest:
+        return False
+    hh, mm = (int(x) for x in earliest.split(":"))
+    local = now.astimezone(ZoneInfo(settings.get("timezone", "Asia/Kolkata")))
+    return (local.hour, local.minute) < (hh, mm)
+
+
 def cmd_daily(args, settings) -> int:
     history = History(settings.history_path)
     now = datetime.now(timezone.utc)
@@ -47,6 +57,12 @@ def cmd_daily(args, settings) -> int:
         today = now.astimezone(tz).date().isoformat()
         if not args.dry_run and not args.force and history.already_delivered(today):
             print(f"Digest for {today} was already delivered; use --force to send again.")
+            return 0
+        if not args.dry_run and not args.force and too_early(settings, now):
+            # A scheduled run that GitHub started after midnight would otherwise
+            # send tomorrow's digest in the night.
+            print(f"Too early to send ({now.astimezone(tz):%H:%M} local, earliest "
+                  f"{settings.get('delivery.earliest_send', '07:30')}); use --force to send now.")
             return 0
         # Steps 1-4
         digest = build_digest(settings, history, now=now)

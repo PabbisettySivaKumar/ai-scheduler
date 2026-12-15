@@ -178,9 +178,23 @@ class History:
              _ts(delivered_at or (datetime.now(timezone.utc) if delivered else None))))
         self.db.commit()
 
+    def last_delivered_run(self, kind: str = "daily") -> datetime | None:
+        """Start time of the most recent delivered run of this kind."""
+        row = self.db.execute(
+            "SELECT MAX(run_at) AS t FROM runs WHERE kind=? AND delivered=1", (kind,)).fetchone()
+        return _dt(row["t"]) if row and row["t"] else None
+
     def runs_since(self, date: str, kind: str = "daily") -> list[sqlite3.Row]:
         return list(self.db.execute(
             "SELECT * FROM runs WHERE kind=? AND digest_date >= ? ORDER BY run_at", (kind, date)))
+
+    def forget_sources(self, keep: set[str]) -> int:
+        """Drop health rows of sources no longer configured (renamed or removed)."""
+        rows = [r["source"] for r in self.db.execute("SELECT source FROM source_status")]
+        gone = [name for name in rows if name not in keep]
+        self.db.executemany("DELETE FROM source_status WHERE source=?", [(n,) for n in gone])
+        self.db.commit()
+        return len(gone)
 
     def first_success(self, source: str) -> datetime | None:
         row = self.db.execute("SELECT first_ok_at FROM source_status WHERE source=?", (source,)).fetchone()

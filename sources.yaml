@@ -246,7 +246,8 @@ sources:
   - {name: CFPB Newsroom, type: rss, url: "https://www.consumerfinance.gov/about-us/newsroom/feed/", focus_area: fintech, tier: 2, ai_filter: true}
   - {name: SEC Press Releases, type: rss, url: "https://www.sec.gov/news/pressreleases.rss", focus_area: fintech, tier: 2, ai_filter: true}
   - {name: Federal Reserve Press, type: rss, url: "https://www.federalreserve.gov/feeds/press_all.xml", focus_area: fintech, tier: 2, ai_filter: true}
-  - {name: NBER New Papers, type: rss, url: "https://www.nber.org/rss/new.xml", focus_area: fintech, tier: 2, ai_filter: true}
+  # NBER times out from GitHub's runners (Dec 2026), so it is read through Google News.
+  - {name: Google News - NBER, type: google_news, url: "site:nber.org artificial intelligence OR machine learning", focus_area: fintech, tier: 2, ai_filter: true}
 
   # ---------------------------------------------------------- Cross-cutting
   - {name: Techmeme, type: rss, url: "https://www.techmeme.com/feed.xml", focus_area: general, tier: 2, ai_filter: true, weight: 1.2}

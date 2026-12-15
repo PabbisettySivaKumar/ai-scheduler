@@ -15,15 +15,28 @@ from .rank import rank
 log = logging.getLogger(__name__)
 
 
+def collection_since(settings: Settings, history: History, now: datetime) -> datetime:
+    """F1 window: the last 24 hours, stretched back to the previous digest's
+    run when runs were more than 24 hours apart, so no news falls in a gap.
+    Never more than max_window_hours back (a long outage is not replayed)."""
+    window = now - timedelta(hours=int(settings.get("collection.window_hours", 24)))
+    last = history.last_delivered_run("daily")
+    if last is None or last >= window:
+        return window
+    floor = now - timedelta(hours=int(settings.get("collection.max_window_hours", 48)))
+    return max(last, floor)
+
+
 def build_digest(settings: Settings, history: History, *, now: datetime | None = None,
                  sources=None, client=None, llm_client=None) -> Digest:
     """Steps 1-4: collect, filter, merge, rank. Returns the digest (not yet sent)."""
     now = now or datetime.now(timezone.utc)
     tz = ZoneInfo(settings.get("timezone", "Asia/Kolkata"))
     digest_date = now.astimezone(tz).date().isoformat()
-    since = now - timedelta(hours=int(settings.get("collection.window_hours", 24)))
+    since = collection_since(settings, history, now)
     sources = sources if sources is not None else load_sources()
     daily_sources = [s for s in sources if s.tier < 3]  # tier 3 is weekly only
+    history.forget_sources({s.name for s in sources})
 
     # Sources that had never succeeded before this run seed the seen-table only.
     baseline = {s.name for s in daily_sources if history.first_success(s.name) is None}

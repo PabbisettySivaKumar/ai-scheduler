@@ -8,8 +8,10 @@ ranking:
   # Override without a code change with the GEMINI_MODEL environment variable.
   gemini_model: gemini-3.1-flash-lite
   # Tried in order only when the main model stays overloaded (429/5xx) after
-  # its retries. Use model IDs your key can call; leave empty for none.
-  fallback_models: []
+  # its retries. A backup your key cannot call is skipped (see the run log).
+  fallback_models:
+    - gemini-3-flash-preview
+    - gemini-2.5-flash
   top_n: 25                 # R2: at most this many stories, never padded
   worth_trying_max: 5       # R4
   min_score: 40             # stories scoring below this (0-100) are left out
@@ -26,6 +28,9 @@ ranking:
 
 collection:
   window_hours: 24          # F1
+  # When the previous digest ran more than 24 h ago (late scheduled runs),
+  # collect back to its start instead, up to this many hours.
+  max_window_hours: 48
   timeout_seconds: 20       # per collector request
   retries: 1                # one retry per collector
   max_workers: 16
@@ -42,6 +47,9 @@ publish:
 
 delivery:
   stories_per_message: 5    # D3
+  # Daily digests are not sent before this local time unless forced, so a
+  # scheduled run that GitHub starts after midnight waits for the next one.
+  earliest_send: "07:30"
   channel: telegram         # telegram | console
 
 health:

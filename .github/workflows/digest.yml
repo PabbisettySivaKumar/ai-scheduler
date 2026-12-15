@@ -2,8 +2,10 @@ name: AI Daily Digest
 
 on:
   schedule:
-    # 02:30 UTC = 8:00 am IST. Starts 30 minutes early because scheduled
-    # runs can begin late; the message is due by 8:30 am IST.
+    # 02:30 UTC = 8:00 am IST. GitHub often starts this hours late, so the
+    # on-time run comes from an outside scheduler calling workflow_dispatch
+    # at 8:00 IST (README, "On-time delivery"). This stays as a backup: it
+    # sends only if that run did not, and never before 07:30 IST.
     - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
