@@ -296,6 +296,40 @@ def cmd_check_sources(args, settings) -> int:
     return 0
 
 
+def cmd_check_models(args, settings) -> int:
+    """Send each configured Gemini model a tiny request with GEMINI_API_KEY."""
+    import httpx
+    from .rank import GEMINI_URL
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        print("GEMINI_API_KEY is not set.")
+        return 1
+    models = [settings.gemini_model] + list(settings.get("ranking.fallback_models") or [])
+    body = {"contents": [{"role": "user", "parts": [{"text": "Reply with the word OK."}]}]}
+    bad = 0
+    with httpx.Client(timeout=60) as client:
+        for i, model in enumerate(models):
+            role = "main  " if i == 0 else "backup"
+            try:
+                r = client.post(GEMINI_URL.format(model=model), json=body,
+                                headers={"x-goog-api-key": key})
+                if r.status_code == 200:
+                    verdict = "OK"
+                else:
+                    try:
+                        msg = r.json().get("error", {}).get("message", "")
+                    except ValueError:
+                        msg = r.text
+                    busy = r.status_code in (429, 500, 503)
+                    verdict = (f"{'BUSY (usable, try later)' if busy else 'NOT USABLE'}"
+                               f" {r.status_code}: {msg[:160]}")
+                    bad += not busy
+            except httpx.HTTPError as e:
+                verdict, bad = f"ERROR {type(e).__name__}", bad + 1
+            print(f"{role} {model:32} {verdict}")
+    return 1 if bad else 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="digest", description="AI Daily Digest")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -315,6 +349,7 @@ def main(argv=None) -> int:
     sub.add_parser("rebuild-site", help="rewrite the archive index and stylesheet")
     p = sub.add_parser("telegram-setup", help="print your chat ID; --test sends a test message")
     p.add_argument("--test", action="store_true")
+    sub.add_parser("check-models", help="check the key can call the main and backup Gemini models")
     p = sub.add_parser("status", help="on-time delivery and source health from the run log")
     p.add_argument("--days", type=int, default=7)
     args = parser.parse_args(argv)
@@ -326,7 +361,7 @@ def main(argv=None) -> int:
     settings = load_settings()
     commands = {"daily": cmd_daily, "weekly": cmd_weekly, "check-sources": cmd_check_sources,
                 "notify-failure": cmd_notify_failure, "rebuild-site": cmd_rebuild_site,
-                "status": cmd_status, "telegram-setup": cmd_telegram_setup}
+                "status": cmd_status, "check-models": cmd_check_models, "telegram-setup": cmd_telegram_setup}
     return commands[args.command](args, settings)
 
 
