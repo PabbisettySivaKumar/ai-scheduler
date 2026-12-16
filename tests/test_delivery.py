@@ -238,3 +238,23 @@ def test_latest_files(tmp_path):
     meta = _json.loads((site / "latest.json").read_text())
     assert meta["date"] == "2026-12-16"
     assert meta["pdf_url"] == "https://me.github.io/d/editions/the-ai-daily-2026-12-16.pdf"
+
+
+def test_sunday_link_set_then_cleared(tmp_path):
+    import json as _json
+    from digest.publish import publish_latest, publish_sunday_latest
+    site = tmp_path / "site"
+    daily = tmp_path / "the-ai-daily-2026-12-20.pdf"
+    daily.write_bytes(b"%PDF")
+    sunday = tmp_path / "the-ai-daily-sunday-2026-12-20.pdf"
+    sunday.write_bytes(b"%PDF")
+    d = _paper_digest()
+    publish_latest(d, site, daily, base_url="https://me.github.io/d")
+    assert _json.loads((site / "latest.json").read_text())["sunday_pdf_url"] == ""
+    publish_sunday_latest(site, sunday, "https://me.github.io/d")
+    meta = _json.loads((site / "latest.json").read_text())
+    assert meta["sunday_pdf_url"] == "https://me.github.io/d/editions/the-ai-daily-sunday-2026-12-20.pdf"
+    assert meta["pdf_url"].endswith("the-ai-daily-2026-12-20.pdf")      # daily link kept
+    assert (site / "editions" / sunday.name).exists()
+    publish_latest(d, site, daily, base_url="https://me.github.io/d")  # Monday's run
+    assert _json.loads((site / "latest.json").read_text())["sunday_pdf_url"] == ""

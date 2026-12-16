@@ -195,7 +195,8 @@ Each daily run publishes fixed links on the digest site:
 - `<site>/latest.pdf` — the newspaper PDF
 - `<site>/latest.json` — `{"date": ..., "pdf_url": ...}`; `pdf_url` is the
   same PDF under a dated name (`editions/the-ai-daily-<date>.pdf`, last 7
-  kept), so a download is named by its date
+  kept), so a download is named by its date; on Sundays `sunday_pdf_url` links
+  the Sunday edition too (empty on other days)
 
 In the Shortcuts app: a shortcut that gets `latest.txt` and `latest.pdf`
 with "Get Contents of URL" and sends each with "Send Message" to yourself

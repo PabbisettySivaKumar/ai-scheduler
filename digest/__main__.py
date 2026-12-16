@@ -198,7 +198,14 @@ def cmd_weekly(args, settings) -> int:
                            items_after_filter=len(w.tier3), collectors_failed=0, delivered=True)
         print(f"Weekly rollup delivered: {len(w.top)} stories, {len(w.picks)} picks, "
               f"{len(w.tier3)} tier 3 items, {len(messages)} messages.")
-        send_pdf(sender, make_sunday(settings, w, history), settings, f"Sunday edition · {w.week}")
+        sunday_pdf = make_sunday(settings, w, history)
+        send_pdf(sender, sunday_pdf, settings, f"Sunday edition · {w.week}")
+        if sunday_pdf:
+            try:  # for the iPhone shortcut (latest.json: sunday_pdf_url)
+                from .publish import publish_sunday_latest
+                publish_sunday_latest(site, sunday_pdf, settings.base_url)
+            except Exception as e:
+                log.error("could not publish the Sunday edition link: %s", e)
         return 0
     except Exception as e:
         log.exception("weekly run failed")

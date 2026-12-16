@@ -92,4 +92,24 @@ def publish_latest(d: Digest, site: Path, pdf: Path | None, title: str = "The AI
         dated = f"{base_url}/editions/{pdf.name}" if base_url else f"editions/{pdf.name}"
     (site / "latest.json").write_text(json.dumps(
         {"date": d.date, "stories": len(d.stories), "page": d.page_url,
-         "pdf": bool(dated), "pdf_url": dated}) + "\n")
+         "pdf": bool(dated), "pdf_url": dated,
+         "sunday_pdf_url": ""}) + "\n")  # filled in by the weekly run on Sundays
+
+
+def publish_sunday_latest(site: Path, pdf: Path, base_url: str = "") -> str:
+    """Add the Sunday edition to latest.json (sunday_pdf_url) and editions/.
+    The next daily run empties it again, so it is set only on Sundays."""
+    import json
+
+    editions = site / "editions"
+    editions.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, editions / pdf.name)
+    url = f"{base_url}/editions/{pdf.name}" if base_url else f"editions/{pdf.name}"
+    path = site / "latest.json"
+    try:
+        meta = json.loads(path.read_text())
+    except (OSError, ValueError):
+        meta = {}
+    meta["sunday_pdf_url"] = url
+    path.write_text(json.dumps(meta) + "\n")
+    return url
