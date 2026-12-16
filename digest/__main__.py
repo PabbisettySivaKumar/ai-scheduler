@@ -416,6 +416,8 @@ def main(argv=None) -> int:
     # httpx logs full request URLs at INFO; Telegram URLs carry the bot token.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    for noisy in ("fontTools", "weasyprint"):  # PDF edition internals
+        logging.getLogger(noisy).setLevel(logging.ERROR)
     settings = load_settings()
     commands = {"daily": cmd_daily, "weekly": cmd_weekly, "check-sources": cmd_check_sources,
                 "notify-failure": cmd_notify_failure, "rebuild-site": cmd_rebuild_site,
