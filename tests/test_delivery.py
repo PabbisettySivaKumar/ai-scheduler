@@ -111,7 +111,7 @@ def test_daily_failure_sends_notice(monkeypatch, tmp_path):
     monkeypatch.setenv("DIGEST_SITE_DIR", str(tmp_path / "site"))
     monkeypatch.setattr(cli, "get_sender", lambda settings, channel=None: FakeSender())
     monkeypatch.setattr(cli, "build_digest", lambda settings, history, now: digest_with(3))
-    assert cli.main(["daily"]) == 1
+    assert cli.main(["daily", "--force"]) == 1  # --force: independent of the time of day
     assert len(notices) == 1 and "telegram down &lt;now&gt;" in notices[0]
     # The workflow-level notice is skipped because one was already sent.
     assert cli.main(["notify-failure"]) == 0 and len(notices) == 1
@@ -216,3 +216,20 @@ def test_delivered_digest_rebuilt_from_history():
     assert back.worth_trying[0].what_to_try == "Try it out."
     assert h.delivered_digest("2026-01-01") is None and h.count_delivered() == 1
     h.close()
+
+
+def test_latest_files(tmp_path):
+    import json as _json
+    from digest.publish import publish_latest
+    d = _paper_digest()
+    d.page_url = "https://me.github.io/d/2026-12-16.html"
+    pdf = tmp_path / "paper.pdf"
+    pdf.write_bytes(b"%PDF-1.7")
+    site = tmp_path / "site"
+    publish_latest(d, site, pdf)
+    text = (site / "latest.txt").read_text()
+    assert text.startswith("📰 The AI Daily · Wed 16 Dec 2026")
+    assert "1. Story number 0 <with> & symbols" in text and "+4 more stories in the PDF." in text
+    assert text.rstrip().endswith("https://me.github.io/d/2026-12-16.html")
+    assert (site / "latest.pdf").read_bytes() == b"%PDF-1.7"
+    assert _json.loads((site / "latest.json").read_text())["date"] == "2026-12-16"

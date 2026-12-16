@@ -186,6 +186,21 @@ headline links to its source.
   installed by the workflow when missing). Fonts: Noto Serif and Noto Sans,
   bundled in `digest/fonts/` under the SIL Open Font License.
 
+## Receiving it in iMessage (iPhone Shortcut)
+
+Apple has no API for bots, so the iPhone itself sends the digest to you.
+Each daily run publishes fixed links on the digest site:
+
+- `<site>/latest.txt` — the top 5 stories as plain text, with the page link
+- `<site>/latest.pdf` — the newspaper PDF
+- `<site>/latest.json` — `{"date": ...}`, to check it is today's
+
+In the Shortcuts app: a shortcut that gets `latest.txt` and `latest.pdf`
+with "Get Contents of URL" and sends each with "Send Message" to yourself
+(Show When Run off), plus a personal automation, Time of Day 8:15 am daily,
+Run Immediately. The digest is committed about 2-3 minutes after 8:00 and
+GitHub Pages serves it a minute or two later.
+
 ## Weekly rollup
 
 Every Sunday, after the daily digest, the workflow sends the rollup: the

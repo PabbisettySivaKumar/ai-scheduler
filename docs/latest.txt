@@ -1,0 +1,16 @@
+📰 The AI Daily · Wed 16 Dec 2026
+
+1. Australia, Canada and India agree on ACITI action plan for AI and chip design
+   India, Australia, and Canada have launched an ACITI action plan to coordinate on AI and semiconductor design.
+2. Nvidia picks 14% stake in L&T’s subsidiary for ₹218.6 crore to boost AI infrastructure in India
+   Nvidia has acquired a 14% stake in L&T's subsidiary LTN Compute to accelerate AI infrastructure development in India.
+3. Google makes Gemini's computer use, previously paid-only, free for English users in the US, India, Japan, and South Korea, and adds Apple app integrations (Abner Li/9to5Google)
+   Google made Gemini's computer use features free for users in India, Japan, South Korea, and the US.
+4. Google releases Gemini Decision 2, saying it is faster and improves multimodal and long-context accuracy; it ties for #1 on Artificial Analysis' Decision Index (Google)
+   Google released Gemini Decision 2, an updated frontier model specializing in multimodal, long-context, and decision-making accuracy.
+5. UK orders Meta to let rival AI agents on WhatsApp
+   The UK regulator is investigating Meta for blocking access to third-party AI agents on WhatsApp, relevant to India's regulatory environment.
+
++20 more stories in the PDF.
+
+https://pabbisettysivakumar.github.io/ai-scheduler/2026-12-16.html

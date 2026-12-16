@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import shutil
+from datetime import date as Date
 from pathlib import Path
 
 from .models import Digest
@@ -48,3 +50,33 @@ def publish_daily(d: Digest, site: Path) -> Path:
     path.write_text(render_page(d))
     rebuild_index(site)
     return path
+
+
+def latest_text(d: Digest, top: int = 5, title: str = "The AI Daily") -> str:
+    """A short plain-text summary for phone automations (latest.txt)."""
+    day = Date.fromisoformat(d.date)
+    lines = [f"📰 {title} · {day.strftime('%a')} {day.day} {day.strftime('%b %Y')}", ""]
+    for n, s in enumerate(d.stories[:top], 1):
+        lines.append(f"{n}. {s.primary.title}")
+        if s.why_it_matters:
+            lines.append(f"   {s.why_it_matters}")
+    more = len(d.stories) - top
+    if more > 0:
+        lines += ["", f"+{more} more stories in the PDF."]
+    if d.page_url:
+        lines += ["", d.page_url]
+    return "\n".join(lines) + "\n"
+
+
+def publish_latest(d: Digest, site: Path, pdf: Path | None, title: str = "The AI Daily") -> None:
+    """Fixed URLs for the newest edition: latest.txt, latest.pdf and
+    latest.json (the date, so an automation can tell if it is today's)."""
+    import json
+
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "latest.txt").write_text(latest_text(d, title=title))
+    if pdf is not None and pdf.exists():
+        shutil.copyfile(pdf, site / "latest.pdf")
+    (site / "latest.json").write_text(json.dumps(
+        {"date": d.date, "stories": len(d.stories), "page": d.page_url,
+         "pdf": bool(pdf is not None and pdf.exists())}) + "\n")

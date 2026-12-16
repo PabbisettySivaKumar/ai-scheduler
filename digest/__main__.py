@@ -136,7 +136,13 @@ def cmd_daily(args, settings) -> int:
         print(f"Delivered {len(digest.stories)} stories in {len(messages)} messages via {sender.name}.")
         # The PDF edition goes after the messages, and its failure never
         # undoes or fails a delivered digest.
-        send_pdf(sender, make_newspaper(settings, digest, history), settings, digest.date)
+        pdf = make_newspaper(settings, digest, history)
+        send_pdf(sender, pdf, settings, digest.date)
+        try:  # fixed "latest" URLs for phone automations (README: iMessage)
+            from .publish import publish_latest
+            publish_latest(digest, settings.site_dir, pdf, settings.get("newspaper.title", "The AI Daily"))
+        except Exception as e:
+            log.error("could not write the latest files: %s", e)
         return 0
     except Exception as e:
         log.exception("daily run failed")
