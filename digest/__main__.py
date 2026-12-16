@@ -140,7 +140,8 @@ def cmd_daily(args, settings) -> int:
         send_pdf(sender, pdf, settings, digest.date)
         try:  # fixed "latest" URLs for phone automations (README: iMessage)
             from .publish import publish_latest
-            publish_latest(digest, settings.site_dir, pdf, settings.get("newspaper.title", "The AI Daily"))
+            publish_latest(digest, settings.site_dir, pdf, settings.get("newspaper.title", "The AI Daily"),
+                           settings.base_url)
         except Exception as e:
             log.error("could not write the latest files: %s", e)
         return 0

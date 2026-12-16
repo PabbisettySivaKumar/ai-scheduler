@@ -68,15 +68,28 @@ def latest_text(d: Digest, top: int = 5, title: str = "The AI Daily") -> str:
     return "\n".join(lines) + "\n"
 
 
-def publish_latest(d: Digest, site: Path, pdf: Path | None, title: str = "The AI Daily") -> None:
+EDITIONS_KEPT = 7
+
+
+def publish_latest(d: Digest, site: Path, pdf: Path | None, title: str = "The AI Daily",
+                   base_url: str = "") -> None:
     """Fixed URLs for the newest edition: latest.txt, latest.pdf and
-    latest.json (the date, so an automation can tell if it is today's)."""
+    latest.json. The PDF is also published as editions/<name>-<date>.pdf, so
+    a download is named by its date; latest.json gives that URL (pdf_url).
+    Only the last EDITIONS_KEPT dated PDFs stay on the site."""
     import json
 
     site.mkdir(parents=True, exist_ok=True)
     (site / "latest.txt").write_text(latest_text(d, title=title))
+    dated = ""
     if pdf is not None and pdf.exists():
         shutil.copyfile(pdf, site / "latest.pdf")
+        editions = site / "editions"
+        editions.mkdir(exist_ok=True)
+        shutil.copyfile(pdf, editions / pdf.name)
+        for old in sorted(editions.glob("*.pdf"), key=lambda f: f.name[-14:-4])[:-EDITIONS_KEPT]:
+            old.unlink()
+        dated = f"{base_url}/editions/{pdf.name}" if base_url else f"editions/{pdf.name}"
     (site / "latest.json").write_text(json.dumps(
         {"date": d.date, "stories": len(d.stories), "page": d.page_url,
-         "pdf": bool(pdf is not None and pdf.exists())}) + "\n")
+         "pdf": bool(dated), "pdf_url": dated}) + "\n")

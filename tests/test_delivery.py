@@ -223,13 +223,18 @@ def test_latest_files(tmp_path):
     from digest.publish import publish_latest
     d = _paper_digest()
     d.page_url = "https://me.github.io/d/2026-12-16.html"
-    pdf = tmp_path / "paper.pdf"
-    pdf.write_bytes(b"%PDF-1.7")
     site = tmp_path / "site"
-    publish_latest(d, site, pdf)
+    for day in range(8, 17):  # nine editions: only the last seven stay
+        pdf = tmp_path / f"the-ai-daily-2026-12-{day:02d}.pdf"
+        pdf.write_bytes(b"%PDF-1.7")
+        publish_latest(d, site, pdf, base_url="https://me.github.io/d")
+    kept = sorted(f.name for f in (site / "editions").iterdir())
+    assert kept[0] == "the-ai-daily-2026-12-10.pdf" and len(kept) == 7
     text = (site / "latest.txt").read_text()
     assert text.startswith("📰 The AI Daily · Wed 16 Dec 2026")
     assert "1. Story number 0 <with> & symbols" in text and "+4 more stories in the PDF." in text
     assert text.rstrip().endswith("https://me.github.io/d/2026-12-16.html")
     assert (site / "latest.pdf").read_bytes() == b"%PDF-1.7"
-    assert _json.loads((site / "latest.json").read_text())["date"] == "2026-12-16"
+    meta = _json.loads((site / "latest.json").read_text())
+    assert meta["date"] == "2026-12-16"
+    assert meta["pdf_url"] == "https://me.github.io/d/editions/the-ai-daily-2026-12-16.pdf"
