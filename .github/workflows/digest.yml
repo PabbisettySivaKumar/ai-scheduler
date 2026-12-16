@@ -17,6 +17,10 @@ on:
         description: "Also send the weekly rollup now (it runs on Sundays otherwise)"
         type: boolean
         default: false
+      paper_only:
+        description: "Only send today's PDF edition again (no digest, no weekly)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # commit the history file and digest pages back
@@ -50,14 +54,24 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          # WeasyPrint (the PDF edition) needs Pango; most runner images have it.
+          python -c "import weasyprint" 2>/dev/null || {
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0
+          }
+
+      - name: PDF edition only
+        if: inputs.paper_only
+        run: python -m digest -v newspaper --send
 
       - name: Daily digest
+        if: ${{ !inputs.paper_only }}
         run: python -m digest -v daily ${{ inputs.force && '--force' || '' }}
 
       - name: Weekly rollup (Sundays IST)
         # Runs after the daily digest so the week includes Sunday's stories.
-        if: success() || failure()
+        if: ${{ !inputs.paper_only && (success() || failure()) }}
         run: |
           if [ "$(TZ=Asia/Kolkata date +%u)" = "7" ] || [ "${{ inputs.weekly }}" = "true" ]; then
             python -m digest -v weekly ${{ inputs.force && '--force' || '' }}

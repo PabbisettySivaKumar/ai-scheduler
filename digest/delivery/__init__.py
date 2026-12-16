@@ -12,6 +12,8 @@ class Sender(Protocol):
 
     def send_notice(self, text: str) -> None: ...
 
+    def send_document(self, path, caption: str = "") -> None: ...
+
 
 class ConsoleSender:
     name = "console"
@@ -22,6 +24,9 @@ class ConsoleSender:
 
     def send_notice(self, text: str) -> None:
         print(f"----- notice -----\n{text}")
+
+    def send_document(self, path, caption: str = "") -> None:
+        print(f"----- document -----\n{path}\n{caption}")
 
 
 def get_sender(settings, channel: str | None = None) -> Sender:

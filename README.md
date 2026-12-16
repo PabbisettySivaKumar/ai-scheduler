@@ -160,6 +160,25 @@ Some sources from the PRD's catalogue are read differently from planned:
 | Reddit | Disabled | Unauthenticated readers are rate-limited (429) and cloud IPs are often blocked |
 | OpenAI, Gemini API changelogs | Not collected | Pages need JavaScript, and no feed was found; the labs' news pages and SDK releases cover most changes |
 
+## PDF edition
+
+After the messages, the bot sends **The AI Daily**: the same digest laid out
+like a printed newspaper (masthead, the lead story, front-page stories in two
+columns, a "Worth trying today" box, then "In brief" by focus area). Gemini
+writes a 2-3 sentence summary for the top stories from their snippets; every
+headline links to its source.
+
+- Settings: `newspaper` in `config.yaml` (`enabled`, `title`, `front_stories`).
+- If the PDF cannot be built or sent, the run logs it and the digest is
+  unaffected.
+- Resend today's edition without the digest: **Actions → AI Daily Digest →
+  Run workflow → "Only send today's PDF edition again"**. Locally:
+  `python -m digest newspaper --date 2026-12-16` writes it to `out/`.
+- It is made with [WeasyPrint](https://weasyprint.org), which needs Pango
+  (`brew install pango` on macOS; on Linux `libpango-1.0-0 libpangoft2-1.0-0`,
+  installed by the workflow when missing). Fonts: Noto Serif and Noto Sans,
+  bundled in `digest/fonts/` under the SIL Open Font License.
+
 ## Weekly rollup
 
 Every Sunday, after the daily digest, the workflow sends the rollup: the

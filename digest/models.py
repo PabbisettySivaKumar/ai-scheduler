@@ -74,6 +74,7 @@ class Story:
     # Filled in by ranking:
     score: float = 0.0
     why_it_matters: str = ""
+    summary: str = ""  # 1-3 sentences from the title and snippet, for the PDF edition
     focus_area: str = ""
     is_update: bool = False
     possible_repeat_of: str | None = None  # title of a similar story already sent

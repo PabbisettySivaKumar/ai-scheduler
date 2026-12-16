@@ -48,7 +48,10 @@ are fewer candidates). Score honestly: weak stories get low scores and the \
 digest leaves out everything under {min_score}, so do not stop early to keep \
 the list short. Include the best story from each focus area when it is \
 reasonably important.
-3. For each, write one line (max 25 words) on why it matters to this reader.
+3. For each, write one line (max 25 words) on why it matters to this reader. \
+For your 5 best stories also write "summary": 2-3 plain sentences (max 60 \
+words) saying what happened, using only the title and snippet; leave it \
+empty for the others and when the snippet says too little.
 4. Pick up to {worth_max} "worth trying" items: tools, models, repos or \
 servers the reader can actually use today. For each, one line (max 20 words) \
 on what to try.
@@ -79,6 +82,7 @@ RESPONSE_SCHEMA = {
                     "score": {"type": "NUMBER"},
                     "focus_area": {"type": "STRING", "enum": list(FOCUS_AREAS)},
                     "why_it_matters": {"type": "STRING"},
+                    "summary": {"type": "STRING"},
                     "is_update": {"type": "BOOLEAN"},
                 },
                 "required": ["id", "score", "focus_area", "why_it_matters", "is_update"],
@@ -315,6 +319,7 @@ def rank(stories: list[Story], settings, now: datetime, client: httpx.Client | N
         area = r.get("focus_area")
         s.focus_area = area if area in FOCUS_AREAS else s.primary.focus_area
         s.why_it_matters = (r.get("why_it_matters") or "").strip()
+        s.summary = (r.get("summary") or "").strip()
         s.is_update = bool(r.get("is_update")) and bool(s.possible_repeat_of)
         pool.append(s)
     pool.sort(key=lambda s: s.score, reverse=True)

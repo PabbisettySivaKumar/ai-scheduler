@@ -72,3 +72,33 @@ class TelegramSender:
 
     def send_notice(self, text: str) -> None:
         self._send(text)
+
+    def send_document(self, path, caption: str = "", attempts: int = 3) -> None:
+        """Send a file (the PDF edition) to the chat. Telegram allows up to 50 MB."""
+        from pathlib import Path
+        path = Path(path)
+        url = f"https://api.telegram.org/bot{self.token}/sendDocument"
+        data = {"chat_id": self.chat_id, "caption": caption[:1024], "parse_mode": "HTML"}
+        for attempt in range(attempts):
+            try:
+                with path.open("rb") as f:
+                    resp = self.client.post(url, data=data, timeout=120,
+                                            files={"document": (path.name, f, "application/pdf")})
+            except httpx.HTTPError as e:
+                if attempt == attempts - 1:
+                    raise TelegramError(f"network error: {type(e).__name__}") from None
+                time.sleep(3 * (attempt + 1))
+                continue
+            body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
+            if resp.status_code == 200 and body.get("ok"):
+                log.info("sent %s to Telegram", path.name)
+                return
+            if resp.status_code == 429:
+                time.sleep(min(int((body.get("parameters") or {}).get("retry_after", 5)) + 1, 60))
+                continue
+            if resp.status_code >= 500 and attempt < attempts - 1:
+                time.sleep(3 * (attempt + 1))
+                continue
+            raise TelegramError(f"Telegram rejected the document ({resp.status_code}): "
+                                f"{body.get('description', resp.text[:200])}")
+        raise TelegramError("Telegram document send failed after retries")

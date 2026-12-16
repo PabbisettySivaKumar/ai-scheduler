@@ -47,6 +47,23 @@ def too_early(settings, now: datetime) -> bool:
     return (local.hour, local.minute) < (hh, mm)
 
 
+def make_newspaper(settings, digest, history) -> Path | None:
+    """Build the PDF edition if enabled; None if disabled or it failed."""
+    if not settings.get("newspaper.enabled", False) or not digest.stories:
+        return None
+    try:
+        from .newspaper import build_newspaper
+        return build_newspaper(
+            digest, settings.get("newspaper.out_dir", "out"),
+            title=settings.get("newspaper.title", "The AI Daily"),
+            # Counting this one, whether or not it is recorded yet (dry runs).
+            edition=history.count_delivered("daily") + (not history.already_delivered(digest.date)),
+            front_stories=int(settings.get("newspaper.front_stories", 4)))
+    except Exception as e:
+        log.error("could not build the PDF edition: %s: %s", type(e).__name__, e)
+        return None
+
+
 def cmd_daily(args, settings) -> int:
     history = History(settings.history_path)
     now = datetime.now(timezone.utc)
@@ -69,6 +86,9 @@ def cmd_daily(args, settings) -> int:
         digest.page_url = page_url(settings.base_url, digest.date)
         if args.dry_run:
             print(render_console(digest))
+            pdf = make_newspaper(settings, digest, history)
+            if pdf:
+                print(f"PDF edition: {pdf}")
             return 0
         # Step 5: publish the page
         path = publish_daily(digest, settings.site_dir)
@@ -84,6 +104,16 @@ def cmd_daily(args, settings) -> int:
                            ranker=digest.ranker)
         history.prune(int(settings.get("history.retention_days", 180)), now)
         print(f"Delivered {len(digest.stories)} stories in {len(messages)} messages via {sender.name}.")
+        # The PDF edition goes after the messages, and its failure never
+        # undoes or fails a delivered digest.
+        pdf = make_newspaper(settings, digest, history)
+        if pdf:
+            try:
+                sender.send_document(pdf, caption=f"📰 <b>{esc(settings.get('newspaper.title', 'The AI Daily'))}</b>"
+                                                  f" · {esc(digest.date)}")
+                print(f"Sent the PDF edition {pdf.name}.")
+            except Exception as e:
+                log.error("could not send the PDF edition: %s", e)
         return 0
     except Exception as e:
         log.exception("daily run failed")
@@ -330,6 +360,31 @@ def cmd_check_models(args, settings) -> int:
     return 1 if bad else 0
 
 
+def cmd_newspaper(args, settings) -> int:
+    """Rebuild a delivered day's PDF edition from the history; --send sends it."""
+    history = History(settings.history_path)
+    try:
+        tz = ZoneInfo(settings.get("timezone", "Asia/Kolkata"))
+        day = args.date or datetime.now(timezone.utc).astimezone(tz).date().isoformat()
+        digest = history.delivered_digest(day)
+        if digest is None:
+            print(f"No delivered digest for {day}.")
+            return 1
+        digest.page_url = page_url(settings.base_url, day)
+        settings.raw.setdefault("newspaper", {})["enabled"] = True
+        pdf = make_newspaper(settings, digest, history)
+        if pdf is None:
+            return 1
+        print(f"PDF edition: {pdf}")
+        if args.send:
+            get_sender(settings).send_document(
+                pdf, caption=f"📰 <b>{esc(settings.get('newspaper.title', 'The AI Daily'))}</b> · {esc(day)}")
+            print("Sent.")
+        return 0
+    finally:
+        history.close()
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="digest", description="AI Daily Digest")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -349,6 +404,9 @@ def main(argv=None) -> int:
     sub.add_parser("rebuild-site", help="rewrite the archive index and stylesheet")
     p = sub.add_parser("telegram-setup", help="print your chat ID; --test sends a test message")
     p.add_argument("--test", action="store_true")
+    p = sub.add_parser("newspaper", help="rebuild a delivered day's PDF edition from the history")
+    p.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    p.add_argument("--send", action="store_true", help="also send it on the delivery channel")
     sub.add_parser("check-models", help="check the key can call the main and backup Gemini models")
     p = sub.add_parser("status", help="on-time delivery and source health from the run log")
     p.add_argument("--days", type=int, default=7)
@@ -361,7 +419,7 @@ def main(argv=None) -> int:
     settings = load_settings()
     commands = {"daily": cmd_daily, "weekly": cmd_weekly, "check-sources": cmd_check_sources,
                 "notify-failure": cmd_notify_failure, "rebuild-site": cmd_rebuild_site,
-                "status": cmd_status, "check-models": cmd_check_models, "telegram-setup": cmd_telegram_setup}
+                "status": cmd_status, "check-models": cmd_check_models, "newspaper": cmd_newspaper, "telegram-setup": cmd_telegram_setup}
     return commands[args.command](args, settings)
 
 

@@ -52,6 +52,14 @@ delivery:
   earliest_send: "07:30"
   channel: telegram         # telegram | console
 
+newspaper:
+  # A PDF edition laid out like a printed newspaper, sent to Telegram after
+  # the messages. If it fails, the digest itself is unaffected.
+  enabled: true
+  title: The AI Daily
+  front_stories: 4          # stories under the lead on the front page
+  out_dir: out              # not committed
+
 health:
   failure_streak_alert: 3   # three failures in a row raise a footer note
 

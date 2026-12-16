@@ -2,6 +2,7 @@
 import json
 
 import httpx
+import pytest
 from conftest import NOW, make_item
 
 from digest.delivery.telegram import TelegramError, TelegramSender
@@ -141,3 +142,77 @@ def test_daily_success_records_history(monkeypatch, tmp_path):
     # A second run the same day does nothing without --force.
     sent.clear()
     assert cli.main(["daily"]) == 0 and sent == []
+
+
+# ------------------------------------------------------- PDF edition
+def _paper_digest():
+    from digest.models import Digest, Story, WorthTrying
+    stories = []
+    for k in range(9):
+        it = make_item(title=f"Story number {k} <with> & symbols", url=f"https://example.com/{k}",
+                       snippet="Something happened today. " * 30)
+        s = Story(id=k, primary=it, items=[it], score=90 - k, why_it_matters=f"Why {k}.",
+                  focus_area=["models", "india", "fintech"][k % 3])
+        if k == 0:
+            s.summary = "The lead summary in two sentences. It says what happened."
+        stories.append(s)
+    picks = [WorthTrying(0, stories[0].primary, "Try it out.")]
+    return Digest(date="2026-12-16", run_at=NOW, stories=stories, worth_trying=picks, items_collected=10,
+                  items_after_filter=9, collectors_total=1, collectors_failed=0, failed_sources=[],
+                  unhealthy_sources=[], ranker="gemini:test (x)")
+
+
+def test_newspaper_html_layout():
+    from digest.newspaper import render_newspaper_html
+    html = render_newspaper_html(_paper_digest(), title="The AI Daily", edition=12, front_stories=4)
+    assert "Wednesday, 16 December 2026" in html and "No. 12" in html
+    assert "The lead summary in two sentences." in html            # summary preferred
+    assert "&lt;with&gt; &amp; symbols" in html                    # escaped
+    assert html.count("<article") == 4                              # front page
+    assert "In brief" in html and "Story number 8" in html          # the rest
+    assert "Worth trying today" in html and "Try it out." in html
+    assert "ranked by gemini:test</p>" in html                       # reason trimmed
+
+
+def test_newspaper_pdf_builds(tmp_path):
+    try:
+        import weasyprint  # noqa: F401
+    except (ImportError, OSError):
+        pytest.skip("WeasyPrint or Pango not installed")
+    from digest.newspaper import build_newspaper
+    path = build_newspaper(_paper_digest(), tmp_path, edition=1)
+    assert path.name == "the-ai-daily-2026-12-16.pdf" and path.read_bytes().startswith(b"%PDF")
+
+
+def test_telegram_sends_document(tmp_path):
+    from digest.delivery.telegram import TelegramSender
+    pdf = tmp_path / "paper.pdf"
+    pdf.write_bytes(b"%PDF-1.7 test")
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"ok": True, "result": {}})
+
+    sender = TelegramSender("TOKEN", "42", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    sender.send_document(pdf, caption="<b>The AI Daily</b>")
+    assert seen[0].url.path.endswith("/sendDocument")
+    body = seen[0].content
+    assert b'name="document"; filename="paper.pdf"' in body and b"%PDF-1.7 test" in body
+
+
+def test_delivered_digest_rebuilt_from_history():
+    from digest.history import History
+    h = History(":memory:")
+    d = _paper_digest()
+    for s in d.stories:
+        s.primary.url_hash = url_hash(s.primary.url)
+    h.record_sent(d)
+    h.record_run(run_at=NOW, kind="daily", digest_date=d.date, items_collected=10, items_after_filter=9,
+                 collectors_failed=0, delivered=True, ranker="gemini:test")
+    back = h.delivered_digest(d.date)
+    assert [s.primary.title for s in back.stories] == [s.primary.title for s in d.stories]
+    assert back.stories[0].summary.startswith("The lead summary")
+    assert back.worth_trying[0].what_to_try == "Try it out."
+    assert h.delivered_digest("2026-01-01") is None and h.count_delivered() == 1
+    h.close()

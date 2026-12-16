@@ -6,7 +6,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .models import CollectorResult, Digest, Item
+from .models import CollectorResult, Digest, Item, Story, WorthTrying
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items (
@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS sent (
     focus_area     TEXT,
     source_count   INTEGER DEFAULT 1,
     is_update      INTEGER DEFAULT 0,
+    summary        TEXT,             -- for the PDF edition (top stories only)
     PRIMARY KEY (url_hash, digest_date)
 );
 CREATE INDEX IF NOT EXISTS sent_date ON sent(digest_date);
@@ -78,6 +79,7 @@ class History:
     # not change an existing table, so older history files get them here.
     MIGRATIONS = {
         "runs": {"delivered_at": "TEXT"},
+        "sent": {"summary": "TEXT"},
     }
 
     def _migrate(self):
@@ -141,23 +143,52 @@ class History:
             p = s.primary
             rows.append((p.url_hash, digest.date, rank, s.score, s.why_it_matters,
                          picks.pop(p.url_hash, None), p.title, p.url, p.source,
-                         s.focus_area or p.focus_area, s.source_count, int(s.is_update)))
+                         s.focus_area or p.focus_area, s.source_count, int(s.is_update),
+                         s.summary or None))
             # Every outlet's URL counts as sent so none of them repeats (F2).
             # Only the hash is needed for these; it keeps the file small.
             for other in s.items:
                 if other.url_hash != p.url_hash:
                     rows.append((other.url_hash, digest.date, None, None, None, None,
-                                 None, None, other.source, s.focus_area, None, 0))
+                                 None, None, other.source, s.focus_area, None, 0, None))
         for w in digest.worth_trying:
             if w.item.url_hash in picks:
                 i = w.item
                 rows.append((i.url_hash, digest.date, None, None, None, w.what_to_try,
-                             i.title, i.url, i.source, i.focus_area, 1, 0))
+                             i.title, i.url, i.source, i.focus_area, 1, 0, None))
         self.db.executemany(
             "INSERT OR REPLACE INTO sent (url_hash, digest_date, rank, score, why_it_matters,"
-            " worth_trying, title, url, source, focus_area, source_count, is_update)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+            " worth_trying, title, url, source, focus_area, source_count, is_update, summary)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
         self.db.commit()
+
+    def delivered_digest(self, digest_date: str) -> Digest | None:
+        """Rebuild a delivered daily digest from the sent rows (for the PDF edition)."""
+        run = self.db.execute(
+            "SELECT * FROM runs WHERE kind='daily' AND digest_date=? AND delivered=1"
+            " ORDER BY run_at DESC LIMIT 1", (digest_date,)).fetchone()
+        if run is None:
+            return None
+        rows = self.db.execute(
+            "SELECT * FROM sent WHERE digest_date=? AND (rank IS NOT NULL OR worth_trying IS NOT NULL)"
+            " ORDER BY rank IS NULL, rank", (digest_date,)).fetchall()
+        stories, picks = [], []
+        for n, r in enumerate(rows):
+            item = Item(title=r["title"] or "", url=r["url"] or "", source=r["source"] or "",
+                        published_at=None, snippet="", focus_area=r["focus_area"] or "",
+                        url_hash=r["url_hash"])
+            if r["rank"] is not None:
+                stories.append(Story(id=n, primary=item, items=[item], score=r["score"] or 0,
+                                     why_it_matters=r["why_it_matters"] or "",
+                                     summary=r["summary"] or "", focus_area=r["focus_area"] or "",
+                                     is_update=bool(r["is_update"])))
+            if r["worth_trying"]:
+                picks.append(WorthTrying(n, item, r["worth_trying"]))
+        return Digest(date=digest_date, run_at=_dt(run["run_at"]), stories=stories, worth_trying=picks,
+                      items_collected=run["items_collected"] or 0,
+                      items_after_filter=run["items_after_filter"] or 0, collectors_total=0,
+                      collectors_failed=run["collectors_failed"] or 0, failed_sources=[],
+                      unhealthy_sources=[], ranker=run["ranker"] or "")
 
     def sent_between(self, start: str, end: str) -> list[sqlite3.Row]:
         """Sent rows with digest_date in [start, end] (inclusive)."""
@@ -177,6 +208,11 @@ class History:
              collectors_failed, int(delivered), ranker, error,
              _ts(delivered_at or (datetime.now(timezone.utc) if delivered else None))))
         self.db.commit()
+
+    def count_delivered(self, kind: str = "daily") -> int:
+        """Number of digests of this kind delivered so far (the edition number)."""
+        return self.db.execute("SELECT COUNT(DISTINCT digest_date) FROM runs WHERE kind=? AND delivered=1",
+                               (kind,)).fetchone()[0]
 
     def last_delivered_run(self, kind: str = "daily") -> datetime | None:
         """Start time of the most recent delivered run of this kind."""
