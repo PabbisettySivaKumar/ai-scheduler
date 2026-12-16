@@ -64,6 +64,36 @@ def make_newspaper(settings, digest, history) -> Path | None:
         return None
 
 
+def make_sunday(settings, w, history) -> Path | None:
+    """Build the Sunday edition of the weekly rollup if enabled; None otherwise."""
+    if not settings.get("newspaper.enabled", False) or not settings.get("newspaper.sunday", True) or not w.top:
+        return None
+    try:
+        from .newspaper import build_sunday
+        return build_sunday(
+            w, settings.get("newspaper.out_dir", "out"),
+            title=settings.get("newspaper.title", "The AI Daily"),
+            edition=history.count_delivered("weekly") + (not history.already_delivered(w.end, kind="weekly")),
+            base_url=settings.base_url)
+    except Exception as e:
+        log.error("could not build the Sunday edition: %s: %s", type(e).__name__, e)
+        return None
+
+
+def send_pdf(sender, pdf: Path | None, settings, label: str) -> bool:
+    """Send a PDF edition; log, never raise, on failure."""
+    if pdf is None:
+        return False
+    try:
+        sender.send_document(pdf, caption=f"📰 <b>{esc(settings.get('newspaper.title', 'The AI Daily'))}</b>"
+                                          f" · {esc(label)}")
+        print(f"Sent the PDF edition {pdf.name}.")
+        return True
+    except Exception as e:
+        log.error("could not send the PDF edition: %s", e)
+        return False
+
+
 def cmd_daily(args, settings) -> int:
     history = History(settings.history_path)
     now = datetime.now(timezone.utc)
@@ -106,14 +136,7 @@ def cmd_daily(args, settings) -> int:
         print(f"Delivered {len(digest.stories)} stories in {len(messages)} messages via {sender.name}.")
         # The PDF edition goes after the messages, and its failure never
         # undoes or fails a delivered digest.
-        pdf = make_newspaper(settings, digest, history)
-        if pdf:
-            try:
-                sender.send_document(pdf, caption=f"📰 <b>{esc(settings.get('newspaper.title', 'The AI Daily'))}</b>"
-                                                  f" · {esc(digest.date)}")
-                print(f"Sent the PDF edition {pdf.name}.")
-            except Exception as e:
-                log.error("could not send the PDF edition: %s", e)
+        send_pdf(sender, make_newspaper(settings, digest, history), settings, digest.date)
         return 0
     except Exception as e:
         log.exception("daily run failed")
@@ -153,6 +176,9 @@ def cmd_weekly(args, settings) -> int:
         messages = render_weekly_telegram(w, base)
         if args.dry_run:
             ConsoleSender().send_digest(messages)
+            pdf = make_sunday(settings, w, history)
+            if pdf:
+                print(f"Sunday edition: {pdf}")
             return 0
         site = settings.site_dir
         write_assets(site)
@@ -165,6 +191,7 @@ def cmd_weekly(args, settings) -> int:
                            items_after_filter=len(w.tier3), collectors_failed=0, delivered=True)
         print(f"Weekly rollup delivered: {len(w.top)} stories, {len(w.picks)} picks, "
               f"{len(w.tier3)} tier 3 items, {len(messages)} messages.")
+        send_pdf(sender, make_sunday(settings, w, history), settings, f"Sunday edition · {w.week}")
         return 0
     except Exception as e:
         log.exception("weekly run failed")
@@ -366,12 +393,27 @@ def cmd_newspaper(args, settings) -> int:
     try:
         tz = ZoneInfo(settings.get("timezone", "Asia/Kolkata"))
         day = args.date or datetime.now(timezone.utc).astimezone(tz).date().isoformat()
+        settings.raw.setdefault("newspaper", {})["enabled"] = True
+        if args.weekly:
+            from .weekly import build_weekly, tier3_from_history
+            when = datetime.fromisoformat(day + "T12:00:00").replace(tzinfo=tz)
+            if not history.already_delivered(day, kind="weekly"):
+                print(f"No weekly rollup was delivered on {day}.")
+                return 1
+            w = build_weekly(settings, history, now=when, include_tier3=False)
+            w.tier3 = tier3_from_history(history, w.end)
+            w.page_url = f"{settings.base_url}/weekly/{w.week}.html" if settings.base_url else ""
+            pdf = make_sunday(settings, w, history)
+            if pdf is None:
+                return 1
+            print(f"Sunday edition: {pdf}")
+            return 0 if not args.send or send_pdf(get_sender(settings), pdf, settings,
+                                                  f"Sunday edition · {w.week}") else 1
         digest = history.delivered_digest(day)
         if digest is None:
             print(f"No delivered digest for {day}.")
             return 1
         digest.page_url = page_url(settings.base_url, day)
-        settings.raw.setdefault("newspaper", {})["enabled"] = True
         pdf = make_newspaper(settings, digest, history)
         if pdf is None:
             return 1
@@ -407,6 +449,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("newspaper", help="rebuild a delivered day's PDF edition from the history")
     p.add_argument("--date", help="YYYY-MM-DD (default: today)")
     p.add_argument("--send", action="store_true", help="also send it on the delivery channel")
+    p.add_argument("--weekly", action="store_true", help="the Sunday edition of that day's weekly rollup")
     sub.add_parser("check-models", help="check the key can call the main and backup Gemini models")
     p = sub.add_parser("status", help="on-time delivery and source health from the run log")
     p.add_argument("--days", type=int, default=7)

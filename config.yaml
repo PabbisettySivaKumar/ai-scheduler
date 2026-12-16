@@ -58,6 +58,7 @@ newspaper:
   enabled: true
   title: The AI Daily
   front_stories: 4          # stories under the lead on the front page
+  sunday: true              # a Sunday edition PDF for the weekly rollup too
   out_dir: out              # not committed
 
 health:

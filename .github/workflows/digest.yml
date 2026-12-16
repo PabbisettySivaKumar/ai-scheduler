@@ -18,9 +18,13 @@ on:
         type: boolean
         default: false
       paper_only:
-        description: "Only send today's PDF edition again (no digest, no weekly)"
+        description: "Only send today's PDF edition again (with 'weekly' ticked: the Sunday edition)"
         type: boolean
         default: false
+      paper_date:
+        description: "With 'paper only': the edition's date, YYYY-MM-DD (empty: today)"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # commit the history file and digest pages back
@@ -63,7 +67,9 @@ jobs:
 
       - name: PDF edition only
         if: inputs.paper_only
-        run: python -m digest -v newspaper --send
+        env:
+          PAPER_DATE: ${{ inputs.paper_date }}
+        run: python -m digest -v newspaper --send ${{ inputs.weekly && '--weekly' || '' }} ${PAPER_DATE:+--date "$PAPER_DATE"}
 
       - name: Daily digest
         if: ${{ !inputs.paper_only }}

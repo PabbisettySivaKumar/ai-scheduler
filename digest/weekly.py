@@ -31,6 +31,7 @@ class WeeklyEntry:
     date: str
     source_count: int = 1
     url_hash: str = ""
+    summary: str = ""
 
 
 @dataclass
@@ -64,7 +65,8 @@ def _entry(row) -> WeeklyEntry:
     return WeeklyEntry(title=row["title"] or "", url=row["url"] or "", source=row["source"] or "",
                        focus_area=row["focus_area"] or "general", score=row["score"] or 0,
                        why=row["why_it_matters"] or "", date=row["digest_date"],
-                       source_count=row["source_count"] or 1, url_hash=row["url_hash"])
+                       source_count=row["source_count"] or 1, url_hash=row["url_hash"],
+                       summary=(row["summary"] if "summary" in row.keys() else None) or "")
 
 
 def select_week(history: History, start: str, end: str, top_n: int, picks_max: int):
@@ -120,6 +122,13 @@ def tier3_section(settings: Settings, history: History, now: datetime, limit: in
                                score=s.score, why=s.why_it_matters,
                                date=(p.effective_time or now).date().isoformat(), url_hash=p.url_hash))
     return out
+
+
+def tier3_from_history(history: History, end: str) -> list[WeeklyEntry]:
+    """The tier 3 items a delivered rollup recorded (see record_weekly)."""
+    return [_entry(r) for r in history.db.execute(
+        "SELECT * FROM sent WHERE digest_date=? AND rank IS NULL AND worth_trying IS NULL"
+        " AND title IS NOT NULL ORDER BY score DESC", (end,))]
 
 
 def build_weekly(settings: Settings, history: History, *, now: datetime | None = None,

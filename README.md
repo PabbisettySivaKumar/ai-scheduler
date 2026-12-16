@@ -168,12 +168,19 @@ columns, a "Worth trying today" box, then "In brief" by focus area). Gemini
 writes a 2-3 sentence summary for the top stories from their snippets; every
 headline links to its source.
 
-- Settings: `newspaper` in `config.yaml` (`enabled`, `title`, `front_stories`).
+- Settings: `newspaper` in `config.yaml` (`enabled`, `title`, `front_stories`,
+  `sunday`).
+- **Sunday edition:** the weekly rollup gets its own PDF after its messages:
+  the story of the week, the rest of the top 10 numbered in two columns,
+  "Worth trying this week", long reads and benchmarks (tier 3) and links to
+  the week's daily editions.
 - If the PDF cannot be built or sent, the run logs it and the digest is
   unaffected.
 - Resend today's edition without the digest: **Actions → AI Daily Digest →
-  Run workflow → "Only send today's PDF edition again"**. Locally:
-  `python -m digest newspaper --date 2026-12-16` writes it to `out/`.
+  Run workflow → "Only send today's PDF edition again"** (an optional date
+  picks another day; tick "weekly" too for that Sunday's edition). Locally:
+  `python -m digest newspaper --date 2026-12-16` (add `--weekly` for a
+  Sunday edition) writes it to `out/`.
 - It is made with [WeasyPrint](https://weasyprint.org), which needs Pango
   (`brew install pango` on macOS; on Linux `libpango-1.0-0 libpangoft2-1.0-0`,
   installed by the workflow when missing). Fonts: Noto Serif and Noto Sans,

@@ -133,3 +133,43 @@ def test_editor_notes_reach_the_prompt(settings, monkeypatch):
     system = bodies[0]["systemInstruction"]["parts"][0]["text"]
     assert "Fewer arXiv papers, please." in system
     assert "Add nothing from your own" in system  # R5 rule present
+
+
+# ------------------------------------------------------- Sunday edition
+def test_sunday_edition_html(history, settings):
+    from digest.newspaper import render_sunday_html
+    from digest.weekly import WeeklyEntry
+    fill_week(history)
+    w = build_weekly(settings, history, now=NOW, include_tier3=False)
+    w.tier3 = [WeeklyEntry(title="A benchmark <report>", url="https://b.org/1", source="Bench",
+                           focus_area="research", score=70, why="Long read.", date=w.end)]
+    html = render_sunday_html(w, title="The AI Daily", edition=3, base_url="https://me.github.io/d")
+    assert "Sunday<br>edition" in html and "No. 3" in html and "The week in AI" in html
+    assert "Story of the week" in html and w.top[0].title in html
+    assert html.count('class="rank"') == len(w.top) - 1                # numbered 2..10
+    assert "Worth trying this week" in html and "try 6" in html
+    assert "A benchmark &lt;report&gt;" in html
+    assert 'href="https://me.github.io/d/2026-12-04.html"' in html      # daily editions
+
+
+def test_sunday_edition_resent_from_history(history, settings):
+    from digest.weekly import tier3_from_history, WeeklyEntry
+    fill_week(history)
+    w = build_weekly(settings, history, now=NOW, include_tier3=False)
+    w.tier3 = [WeeklyEntry(title="Long read", url="https://b.org/2", source="Bench", focus_area="research",
+                           score=60, why="w", date=w.end, url_hash="t3hash")]
+    record_weekly(history, w)
+    assert [e.title for e in tier3_from_history(history, w.end)] == ["Long read"]
+
+
+def test_sunday_edition_pdf_builds(history, settings, tmp_path):
+    import pytest
+    try:
+        import weasyprint  # noqa: F401
+    except (ImportError, OSError):
+        pytest.skip("WeasyPrint or Pango not installed")
+    from digest.newspaper import build_sunday
+    fill_week(history)
+    w = build_weekly(settings, history, now=NOW, include_tier3=False)
+    path = build_sunday(w, tmp_path, edition=1)
+    assert path.name == f"the-ai-daily-sunday-{w.end}.pdf" and path.read_bytes().startswith(b"%PDF")
