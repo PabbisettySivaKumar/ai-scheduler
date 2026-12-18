@@ -1,16 +1,16 @@
-📰 The AI Daily · Thu 17 Dec 2026
+📰 The AI Daily · Fri 18 Dec 2026
 
-1. AI agents drive 83% of business AI output in India, up from 4% in January: OpenAI report
-   A sharp, rapid shift toward agentic AI workflows in India signals a massive change in enterprise operations and development priorities.
-2. GrowthCap Ventures Unveils Rs 1,000 Cr Fund II, Targets 30 Startups
-   GrowthCap's substantial new fund specifically earmarking AI and Fintech 2.0 indicates sustained investor confidence in the Indian fintech evolution.
-3. Mettle Capital closes $335 million debut fund to back AI startups
-   The entry of a $335 million fund managed by former Peak XV partners is a major capital infusion for India's AI and fintech startup ecosystem.
-4. Gujarat CM Bhupendra Patel inaugurates AI Summit at GIFT City, calls for shift from digital to intelligent governance
-   High-level government commitment to shift from digital to 'intelligent governance' in GIFT City signals upcoming policy and infrastructure support for AI.
-5. Meta Launches Muse AI Agent In India: What It Does, How To Use It & What It Costs
-   Meta's aggressive push into Indian commerce via WhatsApp agents directly impacts consumer-facing fintech and digital payment adoption.
+1. Perplexity launches Perplexity for Engineering, a coding agent that works across local, remote, and cloud environments and lets users switch AI models mid-task (Perplexity)
+   A high-performance coding agent that allows cross-environment operation and real-time model switching provides massive utility for complex engineering workflows.
+2. Indian Army gets first homegrown military AI model PRATHAM; Rs 50-crore project developed under iDEX
+   The first sovereign, homegrown military AI model represents a significant milestone in India's strategic autonomy and defense technology sector.
+3. Internal memo: Chief Product Officer Chris Cox lays out Meta's 2027 AI agenda, including Muse for large companies in H1, new AI devices, and WhatsApp AI agents (Jyoti Mann/The Information)
+   Meta's aggressive expansion into enterprise-grade AI agents and WhatsApp integrations signals a major shift in how businesses will interact with AI.
+4. Thinking Machines launches a free US preview of Inkling Interaction, an AI model that can listen, watch, and talk in real time while running tools and agents (Thinking Machines Lab)
+   A real-time, interactive model capable of managing tools and agents demonstrates the next phase of agentic interface design.
+5. The Official Swift SDK for MCP Reaches Tier 1
+   Swift achieving Tier 1 status ensures that macOS and iOS developers have first-class, reliable support for building and deploying MCP-based applications.
 
-+18 more stories in the PDF.
++19 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-17.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-18.html
