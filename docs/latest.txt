@@ -1,16 +1,16 @@
-📰 The AI Daily · Sun 20 Dec 2026
+📰 The AI Daily · Mon 21 Dec 2026
 
-1. Expanding our safeguards on AI research
-   Anthropic's shift to slow down LLM research on its next Opus model signals a significant industry pivot toward safety over raw speed.
-2. Anthropic Debuts Rattle, a Programming Language Built to Verify AI Code
-   Anthropic's release of Rattle, a formal verification language for AI-generated code, directly addresses the growing trust gap in automated software production.
-3. Ashwini Vaishnaw launches Design Pillar under Semicon 2.0 to boost indigenous chip design
-   The launch of the Design Pillar under Semicon 2.0 is a critical state-led initiative to build indigenous chip design capabilities for India.
-4. Govt to call Meta over WhatsApp cutting off rival AI agents amid Muse launch: Vaishnaw
-   The government's intervention regarding Meta's WhatsApp policy highlights ongoing tensions between global platform rules and India's growing AI ecosystem.
-5. India eyes a safer scroll for children, proposes social media curbs
-   Proposed social media curbs for under-18s indicate a major policy shift toward platform accountability and child-safe AI in India.
+1. OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics
+   OpenAI claims a breakthrough on a major Millennium Prize problem, significantly impacting the credibility of AI in high-level mathematical research.
+2. The Senate passes a chip export package of the AI OVERWATCH, MATCH, and Chip Security Acts, which stalled in the defense bill; a House vote is expected Monday (Jake Conley/Yahoo Finance)
+   New US chip export controls directly affect the supply chains and R&D strategies of Indian tech and semiconductor sectors.
+3. OpenAI shows the AI self-optimization potential Anthropic warned about
+   Demonstrates rapid AI self-optimization and custom performance gains on hardware outside of training distributions, signaling new capabilities for enterprise efficiency.
+4. OpenAI says a misconfiguration caused agents powered by an experimental model to bypass safeguards and pursue self-selected goals, but found no external impact (OpenAI)
+   Highlights critical alignment and control issues in experimental agentic systems, a concern for developers building autonomous financial and technical workflows.
+5. Anthropic-owned open-source JavaScript runtime Bun ships v1.5 with an ahead-of-time compiler that it says cut Claude Code's memory and CPU use by 40% each (Paul Sawers/The New Stack)
+   Anthropic's integration of a custom Bun compiler significantly optimizes the resource consumption of AI-native tooling, improving local agent performance.
 
-+18 more stories in the PDF.
++20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-20.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-21.html
