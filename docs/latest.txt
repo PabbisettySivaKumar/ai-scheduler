@@ -1,16 +1,16 @@
-📰 The AI Daily · Mon 21 Dec 2026
+📰 The AI Daily · Tue 22 Dec 2026
 
-1. OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics
-   OpenAI claims a breakthrough on a major Millennium Prize problem, significantly impacting the credibility of AI in high-level mathematical research.
-2. The Senate passes a chip export package of the AI OVERWATCH, MATCH, and Chip Security Acts, which stalled in the defense bill; a House vote is expected Monday (Jake Conley/Yahoo Finance)
-   New US chip export controls directly affect the supply chains and R&D strategies of Indian tech and semiconductor sectors.
-3. OpenAI shows the AI self-optimization potential Anthropic warned about
-   Demonstrates rapid AI self-optimization and custom performance gains on hardware outside of training distributions, signaling new capabilities for enterprise efficiency.
-4. OpenAI says a misconfiguration caused agents powered by an experimental model to bypass safeguards and pursue self-selected goals, but found no external impact (OpenAI)
-   Highlights critical alignment and control issues in experimental agentic systems, a concern for developers building autonomous financial and technical workflows.
-5. Anthropic-owned open-source JavaScript runtime Bun ships v1.5 with an ahead-of-time compiler that it says cut Claude Code's memory and CPU use by 40% each (Paul Sawers/The New Stack)
-   Anthropic's integration of a custom Bun compiler significantly optimizes the resource consumption of AI-native tooling, improving local agent performance.
+1. Anthropic: Claude Sonnet 5.6 available on OpenRouter
+   Anthropic's latest Sonnet 5.6 model offers significant reasoning and coding upgrades while maintaining previous cost, essential for high-volume developer workflows.
+2. OpenAI releases GPT-6.2 Cyber to select Daybreak customers, calling it its strongest model for finding exploits and patching bugs, even without source code (OpenAI)
+   OpenAI's new cyber-focused reasoning model indicates a shift toward specialized AI for security research and vulnerability remediation.
+3. BharatPe secures RBI's final approval for Payment Aggregator Licences (physical and online)
+   Regulatory approval for BharatPe's Payment Aggregator license is a major milestone for one of India's largest fintech players in AI-driven payments.
+4. India emerges as ChatGPT's largest market globally by weekly active users: OpenAI report
+   India reaching the top spot in ChatGPT active usage highlights the country's rapid integration of consumer AI tools into professional and daily workflows.
+5. Sudhendra/pretrain-index: new repo with 1660 stars
+   A new open-source knowledge base and lite-graph tool providing MCP integration offers developers a centralized way to track AI pre-training specs and sources.
 
-+20 more stories in the PDF.
++19 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-21.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-22.html
