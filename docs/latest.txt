@@ -1,16 +1,16 @@
-📰 The AI Daily · Thu 24 Dec 2026
+📰 The AI Daily · Fri 25 Dec 2026
 
-1. METR's alignment assessment shows Model 7 is strong at no-CoT reasoning and Anthropic walked back key claims about how it detects and mitigates misalignment (Buck Shlegeris/Redwood Research)
-   Independent evaluation reveals performance gaps in Anthropic's safety protocols and internal alignment methodologies.
-2. Anthropic's "shadow company" of AI agents shows just how weird the future of work could get
-   A massive, autonomous agentic fleet performing work at Anthropic provides a practical, real-world case study for the scale and behavior of future autonomous organizations.
-3. Reserve Bank of India (Non-Banking Financial Companies - Governance) Second Amendment Directions, 2026
-   The RBI's new directions for NBFC governance signal stricter regulatory oversight of AI adoption in India's financial sector.
-4. Analysis: OpenAI faces an estimated $90B+ compute bill in 2027 and $120B-$160B in 2028, adding pressure to IPO as revenue growth stalls; it has $130B in cash (The Information)
-   OpenAI's massive projected compute spending highlights the unsustainable financial pressure of scaling frontier models.
-5. SEBI scraps post-Hindenburg rules for foreign investors. Will this help India attract more capital?
-   SEBI's move to scrap Hindenburg-era disclosure rules for FPIs aims to attract foreign capital back into the Indian market.
+1. Govt has no immediate plan to introduce comprehensive AI law in India: MoS Meity
+   The Indian government clarifies it has no immediate plans for a comprehensive AI law, favoring a sector-specific or graded approach instead.
+2. MeitY Proposes Rules For AI Agents Making Payments, Sharing Data
+   MeitY's consultation paper flags potential liability gaps for AI agents handling payments, signaling future regulatory scrutiny.
+3. Reserve Bank of India (Digital Payments – Customer Protection) Directions, 2026
+   The RBI has issued new directions for digital payment customer protection, standardizing dispute resolution and safety.
+4. Production Engineering Benchmark (PEB): Grading AI Agents on Live Production Systems
+   This new benchmark aims to move agent evaluation beyond static tests into real production-grade engineering environments.
+5. Sarvam AI FY26 Revenue Up 30x, Loss Rs 366 Cr
+   Sarvam AI's significant revenue growth alongside heavy losses highlights the high infrastructure costs of scaling AI startups in India.
 
-+12 more stories in the PDF.
++17 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-24.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-25.html
