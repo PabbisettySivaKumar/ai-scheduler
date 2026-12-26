@@ -1,16 +1,16 @@
-📰 The AI Daily · Fri 25 Dec 2026
+📰 The AI Daily · Sat 26 Dec 2026
 
-1. Govt has no immediate plan to introduce comprehensive AI law in India: MoS Meity
-   The Indian government clarifies it has no immediate plans for a comprehensive AI law, favoring a sector-specific or graded approach instead.
-2. MeitY Proposes Rules For AI Agents Making Payments, Sharing Data
-   MeitY's consultation paper flags potential liability gaps for AI agents handling payments, signaling future regulatory scrutiny.
-3. Reserve Bank of India (Digital Payments – Customer Protection) Directions, 2026
-   The RBI has issued new directions for digital payment customer protection, standardizing dispute resolution and safety.
-4. Production Engineering Benchmark (PEB): Grading AI Agents on Live Production Systems
-   This new benchmark aims to move agent evaluation beyond static tests into real production-grade engineering environments.
-5. Sarvam AI FY26 Revenue Up 30x, Loss Rs 366 Cr
-   Sarvam AI's significant revenue growth alongside heavy losses highlights the high infrastructure costs of scaling AI startups in India.
+1. Reserve Bank of India (Payment Systems – Miscellaneous) Directions, 2026
+   The RBI has released official directions for payment systems, a critical regulatory update for all AI-enabled fintech in India.
+2. Fraud prevention: RBI brings 10 digital payment circulars under one regulatory framework; FASTag, UPI, QR codes covered
+   A major consolidation of 10 digital payment circulars under one framework simplifies compliance for Indian fintech developers.
+3. MeitY releases consultation paper on regulating artificial intelligence in India
+   MeitY has initiated the formal consultation process for AI regulation in India, signaling imminent legislative changes.
+4. Organizational AGI: From Autonomous Agents to Self-Evolving Organizations
+   This highly-cited paper explores the shift from individual agents to self-evolving organizations, key for scaling agentic systems.
+5. RBI's New Cyber Fraud Rules From January 1: UPI or Payment Gateway Errors Could Get You a Full Refund; Know the 5-Day Rule
+   New RBI rules for refund delays and fraud prevention directly impact the architecture and SLAs of AI-based financial services.
 
-+17 more stories in the PDF.
++20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-25.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-26.html
