@@ -1,16 +1,16 @@
-📰 The AI Daily · Sat 26 Dec 2026
+📰 The AI Daily · Sun 27 Dec 2026
 
-1. Reserve Bank of India (Payment Systems – Miscellaneous) Directions, 2026
-   The RBI has released official directions for payment systems, a critical regulatory update for all AI-enabled fintech in India.
-2. Fraud prevention: RBI brings 10 digital payment circulars under one regulatory framework; FASTag, UPI, QR codes covered
-   A major consolidation of 10 digital payment circulars under one framework simplifies compliance for Indian fintech developers.
-3. MeitY releases consultation paper on regulating artificial intelligence in India
-   MeitY has initiated the formal consultation process for AI regulation in India, signaling imminent legislative changes.
-4. Organizational AGI: From Autonomous Agents to Self-Evolving Organizations
-   This highly-cited paper explores the shift from individual agents to self-evolving organizations, key for scaling agentic systems.
-5. RBI's New Cyber Fraud Rules From January 1: UPI or Payment Gateway Errors Could Get You a Full Refund; Know the 5-Day Rule
-   New RBI rules for refund delays and fraud prevention directly impact the architecture and SLAs of AI-based financial services.
+1. Banks face race to build AI-powered interfaces as 57% of customers open to third-party financial agents: McKinsey
+   McKinsey report highlights that 57% of consumers are willing to switch to third-party AI agents if banks fail to offer conversational platforms.
+2. Paid your loan but still getting recovery calls? RBI study flags five banking failures affecting customers
+   RBI study identifies five critical failures in banking services regarding loan recoveries and customer refunds, signaling future regulatory focus.
+3. Bengaluru's fintech startup Tradomate raises $2.5 million after winning SEBI broker licence
+   Tradomate secures a SEBI broker license and raises $2.5 million, marking significant AI-driven progress in the Indian stockbroking sector.
+4. Failed Digital Payment? RBI Says Banks Must Pay ₹100 for Every Day of Refund Delay
+   RBI mandates a Rs 100 per day penalty for banks that fail to process digital payment refunds on time.
+5. Safety tests for powerful models, role-based duties, liabilities among AI consultation agenda
+   New consultation agenda focuses on critical safety testing and liability frameworks for powerful AI models in India.
 
 +20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-26.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-27.html
