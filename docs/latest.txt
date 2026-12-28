@@ -1,16 +1,16 @@
-📰 The AI Daily · Sun 27 Dec 2026
+📰 The AI Daily · Mon 28 Dec 2026
 
-1. Banks face race to build AI-powered interfaces as 57% of customers open to third-party financial agents: McKinsey
-   McKinsey report highlights that 57% of consumers are willing to switch to third-party AI agents if banks fail to offer conversational platforms.
-2. Paid your loan but still getting recovery calls? RBI study flags five banking failures affecting customers
-   RBI study identifies five critical failures in banking services regarding loan recoveries and customer refunds, signaling future regulatory focus.
-3. Bengaluru's fintech startup Tradomate raises $2.5 million after winning SEBI broker licence
-   Tradomate secures a SEBI broker license and raises $2.5 million, marking significant AI-driven progress in the Indian stockbroking sector.
-4. Failed Digital Payment? RBI Says Banks Must Pay ₹100 for Every Day of Refund Delay
-   RBI mandates a Rs 100 per day penalty for banks that fail to process digital payment refunds on time.
-5. Safety tests for powerful models, role-based duties, liabilities among AI consultation agenda
-   New consultation agenda focuses on critical safety testing and liability frameworks for powerful AI models in India.
+1. Reserve Bank of India (Payment Systems – Operational Governance) Directions, 2026
+   The RBI has released updated operational governance directions for payment systems in India, directly impacting compliance for fintechs.
+2. AI-powered hack hits over 50 Chinese payment firms
+   A significant AI-driven hack on over 50 Chinese payment firms demonstrates the scale and danger of automated financial cyberattacks.
+3. We are working to support at least two players to build one-trillion parameter AI models: MeitY Secretary
+   The Indian government is explicitly backing the creation of one-trillion parameter foundation models, signaling a shift toward sovereign AI infrastructure.
+4. Google is rolling out safeguards to stop Gemini Carbon and Neon from helping break widely used cryptography, and will explicitly prohibit such use in its policy (Google DeepMind)
+   Google is implementing usage restrictions on its frontier models (Carbon/Neon) to prevent their use in compromising cryptographic security.
+5. Elon Musk reveals Grok 4.8 upgrade and new 3.6T AI model, says training will take around 20 days
+   Elon Musk announced a 3.6T parameter model and Grok 4.8, marking a significant escalation in the race for large-scale AI.
 
-+20 more stories in the PDF.
++15 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-27.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-28.html
