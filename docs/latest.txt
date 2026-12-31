@@ -1,16 +1,16 @@
-📰 The AI Daily · Wed 30 Dec 2026
+📰 The AI Daily · Thu 31 Dec 2026
 
-1. Google is working with the FBI on the theft of Gemini 4 Carbon and Hydrogen code; a source says the models would be "hard" to recreate from the stolen copies (Financial Times)
-   A major security breach involving code theft from Gemini models at Google has been confirmed, with FBI involvement.
-2. RBI sounds cyber alarm for banks, flags AI risks and quantum threat to encryption; lays out readiness road
-   The RBI has issued explicit warnings regarding AI-driven cyber threats, emphasizing that financial institutions remain responsible for security.
-3. Anthropic removes Claude feature that silently scanned your devices
-   Anthropic removed an undisclosed device-scanning module, 'Umber Finch', from Claude Desktop following community backlash.
-4. Ant Group-founded AI firm Robbyant raises $840 million in funding round
-   A significant $840 million series A funding round for an Ant Group-backed AI robotics firm highlights strong capital flow into the sector.
-5. Cyber incidents at RBI-regulated entities more than double in 2026, financial losses surge fivefold: Govt
-   Cyber incidents at RBI-regulated entities have doubled in 2026, with financial losses increasing fivefold, underscoring the urgency of cyber resilience.
+1. RBI releases the Financial Stability Report, December 2026
+   The RBI Financial Stability Report explicitly links AI, cyber risks and fintech stability, framing current regulatory priorities.
+2. EXCLUSIVE: India asks banks to simulate cyberattacks as AI-powered threats mount, sources say
+   Direct mandate for banks to simulate cyberattacks reflects regulators' urgent concern regarding AI-powered threats.
+3. Govt Bars Sensitive Data Uploads To Unapproved AI Platforms, Permits Indigenous Models On Secure Networks: MeitY
+   Official policy explicitly restricting sensitive data on public platforms while permitting indigenous models marks a major sovereign shift.
+4. When Agents Can Rewrite Model Weights
+   Investigates whether agents can effectively improve model performance through weight editing, a critical frontier for autonomous model self-improvement.
+5. Around 70% of surveyed banks, NBFCs detect AI-enabled cyberattack attempts: RBI report
+   70% of surveyed banks reporting AI-enabled attack attempts quantifies the real-world impact of current threat landscapes.
 
 +20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-30.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-31.html
