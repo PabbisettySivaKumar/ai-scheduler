@@ -1,16 +1,16 @@
-📰 The AI Daily · Thu 31 Dec 2026
+📰 The AI Daily · Fri 1 Jan 2027
 
-1. RBI releases the Financial Stability Report, December 2026
-   The RBI Financial Stability Report explicitly links AI, cyber risks and fintech stability, framing current regulatory priorities.
-2. EXCLUSIVE: India asks banks to simulate cyberattacks as AI-powered threats mount, sources say
-   Direct mandate for banks to simulate cyberattacks reflects regulators' urgent concern regarding AI-powered threats.
-3. Govt Bars Sensitive Data Uploads To Unapproved AI Platforms, Permits Indigenous Models On Secure Networks: MeitY
-   Official policy explicitly restricting sensitive data on public platforms while permitting indigenous models marks a major sovereign shift.
-4. When Agents Can Rewrite Model Weights
-   Investigates whether agents can effectively improve model performance through weight editing, a critical frontier for autonomous model self-improvement.
-5. Around 70% of surveyed banks, NBFCs detect AI-enabled cyberattack attempts: RBI report
-   70% of surveyed banks reporting AI-enabled attack attempts quantifies the real-world impact of current threat landscapes.
+1. NPCI extends implementation of 30% market share cap on UPI apps by a year to December 2027
+   The extension of the 30% UPI market share cap until December 2027 significantly alters the competitive landscape for major fintech players in India.
+2. xAI co-founder Igor Babuschkin's River AI releases River-1-Base, an open-weight model with 2.66T total and 52.8B active parameters and a 1M-token context window (River AI)
+   River-1-Base is a significant new open-weight model release featuring 2.66 trillion total parameters and a 1M-token context window.
+3. AI cyberattacks, deepfake frauds pose systemic risks to financial sector: RBI
+   The RBI has explicitly identified AI-driven cyber threats and deepfake fraud as systemic risks to the Indian financial sector.
+4. OpenAI says a bug from June caused the Codex app to send local code changes to its servers even when analytics was off, and it has disabled the related feature (Tibo/@thsottiaux)
+   A significant privacy-impacting bug in the Codex app caused unauthorized local code transmission, even when analytics features were disabled.
+5. WoRV-0: Native Robot Control with Memory and Reasoning from Simulated Demonstrations
+   WoRV-0 benchmarks demonstrate a massive performance gap between frontier VLMs and existing open-weight models for robot control.
 
 +20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2026-12-31.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2027-01-01.html
