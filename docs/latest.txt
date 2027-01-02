@@ -1,16 +1,16 @@
-📰 The AI Daily · Fri 1 Jan 2027
+📰 The AI Daily · Sat 2 Jan 2027
 
-1. NPCI extends implementation of 30% market share cap on UPI apps by a year to December 2027
-   The extension of the 30% UPI market share cap until December 2027 significantly alters the competitive landscape for major fintech players in India.
-2. xAI co-founder Igor Babuschkin's River AI releases River-1-Base, an open-weight model with 2.66T total and 52.8B active parameters and a 1M-token context window (River AI)
-   River-1-Base is a significant new open-weight model release featuring 2.66 trillion total parameters and a 1M-token context window.
-3. AI cyberattacks, deepfake frauds pose systemic risks to financial sector: RBI
-   The RBI has explicitly identified AI-driven cyber threats and deepfake fraud as systemic risks to the Indian financial sector.
-4. OpenAI says a bug from June caused the Codex app to send local code changes to its servers even when analytics was off, and it has disabled the related feature (Tibo/@thsottiaux)
-   A significant privacy-impacting bug in the Codex app caused unauthorized local code transmission, even when analytics features were disabled.
-5. WoRV-0: Native Robot Control with Memory and Reasoning from Simulated Demonstrations
-   WoRV-0 benchmarks demonstrate a massive performance gap between frontier VLMs and existing open-weight models for robot control.
+1. Many longtime skeptics now say AI can create new ideas, like "tensor geometry", which OpenAI's agents used to solve the Riemann hypothesis and other problems (Cade Metz/New York Times)
+   OpenAI agents reportedly solved the Riemann hypothesis using "tensor geometry," a potential breakthrough in AI scientific discovery capabilities.
+2. SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic
+   SpaceXSI released Grok 5 in beta, representing a significant update for engineering and coding tasks in the competitive LLM landscape.
+3. US-based Arcee releases open-weight base models, the 426B-parameter Neo-Flash, trained in ~19 days, and the 206B-parameter Neo-Lite, trained on 65T tokens (Arcee AI)
+   Arcee released high-parameter open-weight models (Neo-Flash and Neo-Lite) trained with high efficiency, impacting the open-weights ecosystem.
+4. Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI's first push for more efficient AI training
+   River AI's efficient training for a 2.66T parameter model suggests a path to competing with large labs using significantly lower capital expenditure.
+5. RBI Asks Banks to Prepare for 25+ AI-Powered Cyberattack Scenarios
+   The RBI is mandating that banks prepare for over 25 distinct AI-powered cyberattack scenarios, signaling a major shift in Indian financial security requirements.
 
 +20 more stories in the PDF.
 
-https://PabbisettySivaKumar.github.io/ai-scheduler/2027-01-01.html
+https://PabbisettySivaKumar.github.io/ai-scheduler/2027-01-02.html
